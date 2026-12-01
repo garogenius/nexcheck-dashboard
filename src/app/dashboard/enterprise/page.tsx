@@ -29,7 +29,10 @@ import {
   type DashboardNavItem,
 } from '@/components/dashboard/role-dashboard-shell'
 import { ImageUploadField } from '@/components/ui/image-upload-field'
+import { BusinessDocumentsPanel } from '@/components/verification/business-documents-panel'
+import { IdentroKycPanel } from '@/components/verification/identro-kyc-panel'
 import { useAuth } from '@/context/auth-context'
+import { useToast } from '@/context/toast-context'
 import {
   ApiClientError,
   dashboardsApi,
@@ -187,6 +190,22 @@ export default function EnterpriseDashboardPage() {
     settings: { title: 'Institutional Settings', subtitle: 'Logo branding and official institutional contact information.' },
   }
 
+  const toast = useToast()
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error)
+      setError(null)
+    }
+  }, [error, toast])
+
+  useEffect(() => {
+    if (notice) {
+      toast.success(notice)
+      setNotice(null)
+    }
+  }, [notice, toast])
+
   return (
     <RoleDashboardShell
       expectedAccountType="BANKING_ENTERPRISE"
@@ -214,19 +233,6 @@ export default function EnterpriseDashboardPage() {
       range={range}
       onChangeRange={setRange}
     >
-      {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {notice && (
-        <div className="flex items-start gap-2 rounded-lg border border-[#00B16A]/30 bg-[#00B16A]/10 px-3 py-2 text-xs font-medium text-[#031E49]">
-          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00B16A]" />
-          <span>{notice}</span>
-        </div>
-      )}
 
       {loading && !data ? (
         <LoadingSkeleton cards={4} />
@@ -293,6 +299,16 @@ export default function EnterpriseDashboardPage() {
                 <MetricCard label="Pending Reviews" value={data.identityOperations.pending} accent="blue" />
               </section>
               <TrendBarChart title="Identity Verification Trends" data={data.identityOperations.dailySeries} />
+              <IdentroKycPanel
+                subjectRole="DIRECTOR"
+                organizationId={inst.id}
+                defaultSubjectName={
+                  inst.enterpriseProfile?.authorizedRepresentatives?.[0]?.fullName ?? user?.fullName ?? ''
+                }
+                title="Executive Director & Authorized Rep Verification (NIN, BVN & Address)"
+                subtitle="Live Identro verification for bank directors, compliance officers, and authorized signatories."
+                onCompleted={() => void loadWorkspace(inst.id)}
+              />
             </div>
           )}
 
@@ -410,6 +426,7 @@ export default function EnterpriseDashboardPage() {
                   <div><dt className="text-slate-500">Technical Contact</dt><dd className="font-semibold text-[#031E49]">{inst.enterpriseProfile?.technicalContactName} ({inst.enterpriseProfile?.technicalContactEmail})</dd></div>
                 </dl>
               </div>
+              <BusinessDocumentsPanel organizationId={inst.id} organizationName={inst.legalName} />
             </div>
           )}
 

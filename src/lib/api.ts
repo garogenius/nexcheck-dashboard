@@ -9,8 +9,10 @@ import type {
   AuthSessionData,
   AuthorizedRepresentative,
   BusinessDashboardData,
+  ComplianceDocumentType,
   DateRangeKey,
   EnterpriseDashboardData,
+  IdentityVerificationCheckItem,
   IndividualDashboardData,
   IndividualProfileData,
   InternalAdminRole,
@@ -19,6 +21,7 @@ import type {
   LoginResponseData,
   NotificationItem,
   OnboardingProgressData,
+  OrganizationDocumentItem,
   OrganizationMemberData,
   OrganizationProfileData,
   OrganizationRole,
@@ -547,6 +550,14 @@ export const organizationsApi = {
     )
     return res.data!
   },
+
+  async listDocuments(organizationId: string) {
+    const res = await rawRequest<OrganizationDocumentItem[]>(
+      `/organizations/${organizationId}/documents`,
+      { method: 'GET' }
+    )
+    return res.data!
+  },
 }
 
 export const adminApi = {
@@ -753,9 +764,20 @@ export const adminApi = {
     })
     return res.data!
   },
+
+  async reviewDocument(
+    docId: string,
+    payload: { reviewStatus: 'APPROVED' | 'REJECTED'; reviewNotes: string }
+  ) {
+    const res = await rawRequest<OrganizationDocumentItem>(`/admin/documents/${docId}/review`, {
+      method: 'PATCH',
+      body: payload,
+    })
+    return res.data!
+  },
 }
 
-// --- Feature 03 API Clients ---
+// --- Feature 03 & Identro / Cloud Storage API Clients ---
 
 export const uploadsApi = {
   async uploadImage(payload: {
@@ -768,11 +790,117 @@ export const uploadsApi = {
       id: string
       url: string
       path: string
+      provider?: string
       filename: string
       mimeType: string
       sizeBytes: number
       createdAt: string
     }>('/uploads/image', { method: 'POST', body: payload })
+    return res.data!
+  },
+
+  async uploadDocument(payload: {
+    organizationId: string
+    documentType: ComplianceDocumentType
+    documentTitle: string
+    documentNumber?: string | null
+    filename: string
+    mimeType: 'application/pdf' | 'image/png' | 'image/jpeg' | 'image/webp'
+    dataBase64: string
+  }) {
+    const res = await rawRequest<OrganizationDocumentItem>('/uploads/document', {
+      method: 'POST',
+      body: payload,
+    })
+    return res.data!
+  },
+}
+
+export const verificationsApi = {
+  async getStatus() {
+    const res = await rawRequest<{
+      provider: string
+      configured: boolean
+      baseUrl: string
+      supportedChecks: string[]
+    }>('/verifications/status', { method: 'GET' })
+    return res.data!
+  },
+
+  async listChecks(organizationId?: string | null) {
+    const query = organizationId ? `?organizationId=${encodeURIComponent(organizationId)}` : ''
+    const res = await rawRequest<IdentityVerificationCheckItem[]>(
+      `/verifications/checks${query}`,
+      { method: 'GET' }
+    )
+    return res.data!
+  },
+
+  async verifyNin(payload: {
+    nin: string
+    subjectRole?: 'INDIVIDUAL' | 'DIRECTOR' | 'AUTHORIZED_REP'
+    subjectName?: string
+    organizationId?: string | null
+    consentCaptured: true
+  }) {
+    const res = await rawRequest<IdentityVerificationCheckItem>('/verifications/nin', {
+      method: 'POST',
+      body: payload,
+    })
+    return res.data!
+  },
+
+  async verifyBvn(payload: {
+    bvn: string
+    subjectRole?: 'INDIVIDUAL' | 'DIRECTOR' | 'AUTHORIZED_REP'
+    subjectName?: string
+    organizationId?: string | null
+    consentCaptured: true
+  }) {
+    const res = await rawRequest<IdentityVerificationCheckItem>('/verifications/bvn', {
+      method: 'POST',
+      body: payload,
+    })
+    return res.data!
+  },
+
+  async verifyAddress(
+    payload:
+      | {
+          mode: 'LIVE_METER'
+          discoCode: string
+          meterNumber: string
+          address: string
+          subjectRole?: 'INDIVIDUAL' | 'DIRECTOR' | 'AUTHORIZED_REP'
+          subjectName?: string
+          organizationId?: string | null
+          consentCaptured: true
+        }
+      | {
+          mode: 'MANUAL_FIELD'
+          serviceType:
+            | 'ADDRESS_RESIDENTIAL_VERIFICATION'
+            | 'ADDRESS_BUSINESS_VERIFICATION'
+            | 'ADDRESS_OFFICE_VERIFICATION'
+          houseNumber: string
+          streetName: string
+          landmark?: string
+          area: string
+          city: string
+          lga: string
+          state: string
+          country?: string
+          phoneNumber?: string
+          subjectRole?: 'INDIVIDUAL' | 'DIRECTOR' | 'AUTHORIZED_REP'
+          subjectName?: string
+          organizationId?: string | null
+          consentCaptured: true
+        }
+  ) {
+    const res = await rawRequest<IdentityVerificationCheckItem>('/verifications/address', {
+      method: 'POST',
+      body: payload,
+    })
     return res.data!
   },
 }

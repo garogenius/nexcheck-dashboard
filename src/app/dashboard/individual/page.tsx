@@ -31,7 +31,9 @@ import {
   type DashboardNavItem,
 } from '@/components/dashboard/role-dashboard-shell'
 import { ImageUploadField } from '@/components/ui/image-upload-field'
+import { IdentroKycPanel } from '@/components/verification/identro-kyc-panel'
 import { useAuth } from '@/context/auth-context'
+import { useToast } from '@/context/toast-context'
 import {
   ApiClientError,
   accountApi,
@@ -324,6 +326,22 @@ export default function IndividualDashboardPage() {
     },
   }
 
+  const toast = useToast()
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error)
+      setError(null)
+    }
+  }, [error, toast])
+
+  useEffect(() => {
+    if (notice) {
+      toast.success(notice)
+      setNotice(null)
+    }
+  }, [notice, toast])
+
   return (
     <RoleDashboardShell
       expectedAccountType="INDIVIDUAL"
@@ -342,19 +360,6 @@ export default function IndividualDashboardPage() {
       range={section === 'overview' ? range : undefined}
       onChangeRange={section === 'overview' ? setRange : undefined}
     >
-      {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {notice && (
-        <div className="flex items-start gap-2 rounded-lg border border-[#00B16A]/30 bg-[#00B16A]/10 px-3 py-2 text-xs font-medium text-[#031E49]">
-          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00B16A]" />
-          <span>{notice}</span>
-        </div>
-      )}
 
       {loading && !overview ? (
         <LoadingSkeleton cards={4} />
@@ -470,6 +475,14 @@ export default function IndividualDashboardPage() {
 
           {section === 'identity' && (
             <div className="space-y-4">
+              <IdentroKycPanel
+                subjectRole="INDIVIDUAL"
+                defaultSubjectName={overview.individualProfile?.fullName ?? user?.fullName ?? ''}
+                title="Verify Your Identity (NIN, BVN & Address)"
+                subtitle="Verify your National Identification Number, BVN, or Residential Address via Identro."
+                onCompleted={() => void loadOverview()}
+              />
+
               <div className="rounded-xl border border-slate-200 bg-white p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <div>

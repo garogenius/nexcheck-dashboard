@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { AuthProvider } from '@/context/auth-context'
+import { ToastProvider } from '@/context/toast-context'
 import { assetUrl } from '@/lib/assets'
 import './globals.css'
 
@@ -40,8 +41,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-white text-[#061224] antialiased">
-        <AuthProvider>{children}</AuthProvider>
+      <body className="bg-[#F5F7FB] text-[#061224] antialiased">
+        <ToastProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </ToastProvider>
       </body>
     </html>
   )

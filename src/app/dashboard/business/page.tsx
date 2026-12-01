@@ -32,7 +32,10 @@ import {
   type DashboardNavItem,
 } from '@/components/dashboard/role-dashboard-shell'
 import { ImageUploadField } from '@/components/ui/image-upload-field'
+import { BusinessDocumentsPanel } from '@/components/verification/business-documents-panel'
+import { IdentroKycPanel } from '@/components/verification/identro-kyc-panel'
 import { useAuth } from '@/context/auth-context'
+import { useToast } from '@/context/toast-context'
 import {
   ApiClientError,
   accountApi,
@@ -272,6 +275,22 @@ export default function BusinessDashboardPage() {
     },
   }
 
+  const toast = useToast()
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error)
+      setError(null)
+    }
+  }, [error, toast])
+
+  useEffect(() => {
+    if (notice) {
+      toast.success(notice)
+      setNotice(null)
+    }
+  }, [notice, toast])
+
   return (
     <RoleDashboardShell
       expectedAccountType="BUSINESS_CORPORATE"
@@ -296,19 +315,6 @@ export default function BusinessDashboardPage() {
       range={range}
       onChangeRange={setRange}
     >
-      {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {notice && (
-        <div className="flex items-start gap-2 rounded-lg border border-[#00B16A]/30 bg-[#00B16A]/10 px-3 py-2 text-xs font-medium text-[#031E49]">
-          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00B16A]" />
-          <span>{notice}</span>
-        </div>
-      )}
 
       {loading && !data ? (
         <LoadingSkeleton cards={4} />
@@ -488,6 +494,20 @@ export default function BusinessDashboardPage() {
                   )
                 })}
               </section>
+
+              <BusinessDocumentsPanel
+                organizationId={org.id}
+                organizationName={org.legalName}
+              />
+
+              <IdentroKycPanel
+                subjectRole="DIRECTOR"
+                organizationId={org.id}
+                defaultSubjectName={org.authorizedRepresentative?.fullName ?? user?.fullName ?? ''}
+                title="Director & Representative Verification (NIN, BVN & Address)"
+                subtitle="Verify company directors and authorized representatives live via Identro."
+                onCompleted={() => void loadWorkspace(org.id)}
+              />
 
               <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
                 <table className="w-full text-left text-xs">

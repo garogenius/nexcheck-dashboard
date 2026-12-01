@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NexCheck Portal</title>
+    <script>
+      (function () {
+        var base = '/nexcheck-dashboard';
+        var path = window.location.pathname || '/';
+        if (!path.startsWith(base)) {
+          window.location.replace(base + '/login/');
+          return;
+        }
+        if (!path.endsWith('/')) {
+          window.location.replace(path + '/' + window.location.search + window.location.hash);
+          return;
+        }
+        window.location.replace(base + '/login/');
+      })();
+    </script>
+  </head>
+  <body style="font-family: Inter, system-ui, sans-serif; display: flex; min-height: 100vh; align-items: center; justify-content: center; background: #F5F7FB; color: #031E49;">
+    <p style="font-size: 13px; font-weight: 600;">Redirecting to NexCheck Portal...</p>
+  </body>
+</html>

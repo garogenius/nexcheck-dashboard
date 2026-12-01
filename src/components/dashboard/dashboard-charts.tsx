@@ -1,37 +1,9 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { NexStatCard } from '@/components/ui/design-system'
 
-export function MetricCard({
-  label,
-  value,
-  subtext,
-  accent,
-}: {
-  label: string
-  value: string | number
-  subtext?: string
-  accent?: 'navy' | 'emerald' | 'blue' | 'amber' | 'red'
-}) {
-  const accentColor =
-    accent === 'emerald'
-      ? 'text-[#00B16A]'
-      : accent === 'blue'
-        ? 'text-[#0B5ED7]'
-        : accent === 'amber'
-          ? 'text-amber-600'
-          : accent === 'red'
-            ? 'text-red-600'
-            : 'text-[#031E49]'
-
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-      <div className="text-[11px] font-medium text-slate-500">{label}</div>
-      <div className={`mt-1 text-xl font-bold tracking-tight ${accentColor}`}>{value}</div>
-      {subtext && <div className="mt-0.5 text-[11px] text-slate-500">{subtext}</div>}
-    </div>
-  )
-}
+export const MetricCard = NexStatCard
 
 export function TrendBarChart({
   title,

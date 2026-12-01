@@ -192,6 +192,7 @@ export interface OrganizationProfileData {
   createdBy?: { id: string; fullName: string; email: string }
   reviewedBy?: { id: string; fullName: string; email: string } | null
   members?: OrganizationMemberData[]
+  documents?: OrganizationDocumentItem[]
 }
 
 export interface OrganizationMemberData {
@@ -616,3 +617,53 @@ export interface AdminMonitoringData {
     createdAt: string
   }>
 }
+
+// --- Identro KYC & Cloud Compliance Document Types ---
+
+export type ComplianceDocumentType =
+  | 'CAC_CERTIFICATE'
+  | 'MEMART'
+  | 'TIN_CERTIFICATE'
+  | 'BOARD_RESOLUTION'
+  | 'REGULATORY_LICENSE'
+  | 'DIRECTOR_ID'
+  | 'UTILITY_BILL'
+  | 'OTHER_DOCUMENT'
+
+export interface OrganizationDocumentItem {
+  id: string
+  organizationId: string
+  mediaId: string
+  documentType: ComplianceDocumentType
+  documentTitle: string
+  documentNumber: string | null
+  provider: 'CLOUDFLARE_R2' | 'CLOUDINARY' | 'DATABASE' | string
+  fileUrl: string
+  filename: string
+  mimeType: string
+  sizeBytes: number
+  reviewStatus: 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | string
+  reviewNotes: string | null
+  reviewedAt?: string | null
+  uploadedBy?: { id: string; fullName: string; email: string } | null
+  reviewedBy?: { id: string; fullName: string; email: string } | null
+  createdAt: string
+}
+
+export interface IdentityVerificationCheckItem {
+  id: string
+  organizationId: string | null
+  subjectRole: 'INDIVIDUAL' | 'DIRECTOR' | 'AUTHORIZED_REP' | string
+  subjectName: string
+  checkType: 'NIN' | 'BVN' | 'ADDRESS_LIVE_METER' | 'ADDRESS_MANUAL_FIELD' | string
+  maskedIdentifier: string
+  provider: string
+  providerReference: string | null
+  status: 'PENDING' | 'VERIFIED' | 'FAILED' | string
+  consentReference: string
+  resultSummary: Record<string, unknown> | null
+  failureReason: string | null
+  latencyMs: number
+  createdAt: string
+}
+

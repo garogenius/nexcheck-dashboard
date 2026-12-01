@@ -1,19 +1,21 @@
 'use client'
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { AlertCircle, CheckCircle2, Loader2, Plus } from 'lucide-react'
+import { Loader2, Plus } from 'lucide-react'
 import { AdminShell } from '@/components/layout/admin-shell'
+import { NexButton, NexCard } from '@/components/ui/design-system'
 import { useAuth } from '@/context/auth-context'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, adminApi } from '@/lib/api'
 import type { PlatformIncidentItem } from '@/lib/types'
 
 export default function AdminIncidentsPage() {
   const { permissions } = useAuth()
+  const toast = useToast()
+
   const [incidents, setIncidents] = useState<PlatformIncidentItem[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
 
   const [title, setTitle] = useState('')
   const [service, setService] = useState('Identity Verification')
@@ -24,16 +26,17 @@ export default function AdminIncidentsPage() {
 
   const loadIncidents = useCallback(async () => {
     setLoading(true)
-    setError(null)
     try {
       const list = await adminApi.listIncidents()
       setIncidents(list)
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to load platform incidents.')
+      toast.error(
+        err instanceof ApiClientError ? err.message : 'Unable to load platform incidents.'
+      )
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [toast])
 
   useEffect(() => {
     void loadIncidents()
@@ -43,8 +46,6 @@ export default function AdminIncidentsPage() {
     e.preventDefault()
     if (!canManage || busy) return
     setBusy(true)
-    setError(null)
-    setNotice(null)
     try {
       await adminApi.createIncident({
         title: title.trim(),
@@ -55,9 +56,9 @@ export default function AdminIncidentsPage() {
       setTitle('')
       setSummary('')
       await loadIncidents()
-      setNotice('Operational incident logged and persisted.')
+      toast.success('Operational incident logged and persisted.')
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to report incident.')
+      toast.error(err instanceof ApiClientError ? err.message : 'Unable to report incident.')
     } finally {
       setBusy(false)
     }
@@ -69,14 +70,14 @@ export default function AdminIncidentsPage() {
   ) {
     if (!canManage || busy) return
     setBusy(true)
-    setError(null)
-    setNotice(null)
     try {
       await adminApi.updateIncident(incident.id, { status: nextStatus })
       await loadIncidents()
-      setNotice(`Incident "${incident.title}" updated to ${nextStatus}.`)
+      toast.success(`Incident "${incident.title}" updated to ${nextStatus}.`)
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to update incident status.')
+      toast.error(
+        err instanceof ApiClientError ? err.message : 'Unable to update incident status.'
+      )
     } finally {
       setBusy(false)
     }
@@ -88,31 +89,9 @@ export default function AdminIncidentsPage() {
       subtitle="Track, triage, and resolve platform operational incidents with immutable audit logging."
       requiredPermission="admin:incidents:read"
     >
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-        >
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {notice && (
-        <div className="flex items-start gap-2 rounded-lg border border-[#00B16A]/30 bg-[#00B16A]/10 px-3 py-2 text-xs font-medium text-[#031E49]">
-          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00B16A]" />
-          <span>{notice}</span>
-        </div>
-      )}
-
       <div className="grid gap-4 lg:grid-cols-12">
-        <div className="space-y-3 lg:col-span-8">
-          <div className="rounded-xl border border-slate-200 bg-white">
-            <div className="border-b border-slate-100 px-4 py-3">
-              <h2 className="text-sm font-bold text-[#031E49]">
-                Recorded Incidents ({incidents.length})
-              </h2>
-            </div>
+        <div className="lg:col-span-8">
+          <NexCard title={`Recorded Incidents (${incidents.length})`} noPadding>
             {loading ? (
               <div className="flex items-center gap-2 p-6 text-xs text-slate-500">
                 <Loader2 className="h-4 w-4 animate-spin text-[#00B16A]" />
@@ -156,19 +135,16 @@ export default function AdminIncidentsPage() {
                         <div className="flex flex-wrap items-center gap-1.5">
                           {(['INVESTIGATING', 'IDENTIFIED', 'MONITORING', 'RESOLVED'] as const).map(
                             (st) => (
-                              <button
+                              <NexButton
                                 key={st}
                                 type="button"
+                                size="sm"
+                                variant={inc.status === st ? 'primary' : 'secondary'}
                                 disabled={busy || inc.status === st}
                                 onClick={() => void handleStatusUpdate(inc, st)}
-                                className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
-                                  inc.status === st
-                                    ? 'bg-[#031E49] text-white'
-                                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-[#F8FAFC]'
-                                }`}
                               >
                                 {st}
-                              </button>
+                              </NexButton>
                             )
                           )}
                         </div>
@@ -178,23 +154,21 @@ export default function AdminIncidentsPage() {
                 ))}
               </div>
             )}
-          </div>
+          </NexCard>
         </div>
 
         <div className="lg:col-span-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-              <Plus className="h-4 w-4 text-[#00B16A]" />
-              <h2 className="text-sm font-bold text-[#031E49]">Report Operational Incident</h2>
-            </div>
-
+          <NexCard
+            title="Report Operational Incident"
+            subtitle="Log a live service issue for operations tracking."
+          >
             {!canManage ? (
-              <p className="mt-3 text-xs text-slate-500">
+              <p className="text-xs text-slate-500">
                 Your administrator role has read-only incident visibility. Creating or updating
                 incidents requires <code>admin:incidents:manage</code>.
               </p>
             ) : (
-              <form onSubmit={handleCreateIncident} className="mt-3 space-y-3 text-xs">
+              <form onSubmit={handleCreateIncident} className="space-y-3 text-xs">
                 <div>
                   <label className="mb-1 block font-semibold text-[#031E49]">Incident Title</label>
                   <input
@@ -247,16 +221,18 @@ export default function AdminIncidentsPage() {
                     className="nex-input px-3 py-2"
                   />
                 </div>
-                <button
+                <NexButton
                   type="submit"
-                  disabled={busy}
-                  className="w-full rounded-lg bg-[#031E49] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#061224] disabled:opacity-50"
+                  variant="primary"
+                  icon={Plus}
+                  loading={busy}
+                  className="w-full"
                 >
-                  {busy ? 'Logging Incident...' : 'Create Incident'}
-                </button>
+                  Create Incident
+                </NexButton>
               </form>
             )}
-          </div>
+          </NexCard>
         </div>
       </div>
     </AdminShell>
