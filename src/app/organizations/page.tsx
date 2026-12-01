@@ -511,7 +511,7 @@ function OrganizationsContent() {
 
           {/* Right: Selected Organization Details & Members */}
           {selectedOrg && (
-            <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-8">
+            <div className="min-w-0 space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 lg:col-span-8">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <div>
                   <h2 className="text-base font-bold text-[#031E49]">{selectedOrg.legalName}</h2>
