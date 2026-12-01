@@ -37,14 +37,14 @@ body {
 }
 
 .nex-hero-overlay {
-  background: linear-gradient(
-    180deg,
-    rgba(3, 30, 73, 0.58) 0%,
-    rgba(3, 30, 73, 0.1) 34%,
-    rgba(3, 30, 73, 0.25) 60%,
-    rgba(3, 30, 73, 0.94) 86%,
-    rgba(6, 18, 36, 0.98) 100%
-  );
+  background:
+    linear-gradient(
+      180deg,
+      rgba(3, 30, 73, 0.72) 0%,
+      rgba(3, 30, 73, 0.56) 42%,
+      rgba(3, 30, 73, 0.78) 74%,
+      rgba(6, 18, 36, 0.94) 100%
+    );
 }
 
 .nex-input {
