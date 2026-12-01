@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  --nex-navy: #031e49;
+  --nex-emerald: #00b16a;
+  --nex-royal: #0b5ed7;
+  --nex-midnight: #061224;
+  --nex-slate: #f8fafc;
+}
+
+@theme inline {
+  --color-nex-navy: #031e49;
+  --color-nex-emerald: #00b16a;
+  --color-nex-royal: #0b5ed7;
+  --color-nex-midnight: #061224;
+  --color-nex-slate: #f8fafc;
+  --font-sans: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #ffffff;
+  color: #061224;
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.nex-brand-panel {
+  background-color: #031e49;
+  background-image:
+    radial-gradient(circle at 82% 24%, rgba(11, 94, 215, 0.34), transparent 46%),
+    radial-gradient(circle at 72% 84%, rgba(0, 177, 106, 0.22), transparent 44%),
+    linear-gradient(155deg, #061224 0%, #031e49 52%, #042559 100%);
+}
+
+.nex-grid-overlay {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.nex-input {
+  width: 100%;
+  border-radius: 0.625rem;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #061224;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.nex-input::placeholder {
+  color: #94a3b8;
+}
+
+.nex-input:focus {
+  outline: none;
+  border-color: #0b5ed7;
+  box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.14);
+}
+
+.nex-input-error {
+  border-color: #dc2626;
+}
+
+.nex-input-error:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
