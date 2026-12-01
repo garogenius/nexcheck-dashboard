@@ -259,9 +259,9 @@ export function WorkspaceShell({
   )
 
   return (
-    <div className="flex min-h-[100dvh] overflow-x-hidden bg-[#F5F7FB]">
-      {/* Desktop Fixed Dark Navy Sidebar */}
-      <aside className="hidden w-[236px] shrink-0 lg:sticky lg:top-0 lg:block lg:h-[100dvh]">
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-[#F5F7FB]">
+      {/* Desktop Fixed Dark Navy Sidebar (Never Scrolls with Content) */}
+      <aside className="hidden h-full w-[236px] shrink-0 lg:block">
         {sidebarContent}
       </aside>
 
@@ -276,10 +276,10 @@ export function WorkspaceShell({
         </div>
       )}
 
-      {/* Right Workspace Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Crisp White Top Header matching Reference Screenshot 2 */}
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-4 sm:px-6">
+      {/* Right Workspace Column (Fixed Header + Independently Scrollable Content) */}
+      <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
+        {/* Crisp White Fixed Top Header */}
+        <header className="z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-4 sm:px-6">
           {/* Left: Mobile Menu Trigger + Global Search Input */}
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
@@ -566,35 +566,37 @@ export function WorkspaceShell({
           </div>
         )}
 
-        {/* Main Workspace Canvas */}
-        <main className="mx-auto w-full max-w-[1380px] flex-1 space-y-5 p-4 sm:p-6">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="min-w-0">
-              <h1 className="text-lg font-bold tracking-tight text-[#031E49] sm:text-xl">
-                {title}
-              </h1>
-              {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
+        {/* Independently Scrollable Main Workspace Canvas */}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden">
+          <main className="mx-auto w-full max-w-[1380px] space-y-5 p-4 sm:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="min-w-0">
+                <h1 className="text-lg font-bold tracking-tight text-[#031E49] sm:text-xl">
+                  {title}
+                </h1>
+                {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {range && onChangeRange && (
+                  <select
+                    aria-label="Date range"
+                    value={range}
+                    onChange={(e) => onChangeRange(e.target.value as DateRangeKey)}
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#031E49] shadow-2xs focus:border-[#0B5ED7] focus:outline-none"
+                  >
+                    <option value="7d">Last 7 days</option>
+                    <option value="30d">Last 30 days</option>
+                    <option value="90d">Last 90 days</option>
+                  </select>
+                )}
+                {headerActions}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {range && onChangeRange && (
-                <select
-                  aria-label="Date range"
-                  value={range}
-                  onChange={(e) => onChangeRange(e.target.value as DateRangeKey)}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#031E49] shadow-2xs focus:border-[#0B5ED7] focus:outline-none"
-                >
-                  <option value="7d">Last 7 days</option>
-                  <option value="30d">Last 30 days</option>
-                  <option value="90d">Last 90 days</option>
-                </select>
-              )}
-              {headerActions}
-            </div>
-          </div>
-
-          {children}
-        </main>
+            {children}
+          </main>
+        </div>
       </div>
     </div>
   )

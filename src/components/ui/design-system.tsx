@@ -79,10 +79,10 @@ export function NexCard({
 }: NexCardProps) {
   return (
     <section
-      className={`rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(3,30,73,0.04)] ${className}`}
+      className={`rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_10px_-3px_rgba(3,30,73,0.06)] ${className}`}
     >
       {(title || action) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
           <div className="min-w-0">
             {title && <h2 className="text-sm font-bold text-[#031E49]">{title}</h2>}
             {subtitle && <p className="mt-0.5 text-[11px] text-slate-500">{subtitle}</p>}
@@ -90,12 +90,12 @@ export function NexCard({
           {action && <div className="shrink-0">{action}</div>}
         </div>
       )}
-      <div className={noPadding ? '' : 'p-4'}>{children}</div>
+      <div className={noPadding ? '' : 'p-5'}>{children}</div>
     </section>
   )
 }
 
-// --- 3. Global Stats Card ---
+// --- 3. Global Stats Card (Executive Reference Design — No Stat Icons) ---
 
 export type NexStatAccent = 'navy' | 'emerald' | 'blue' | 'amber' | 'red'
 
@@ -104,7 +104,42 @@ export interface NexStatCardProps {
   value: string | number
   subtext?: string
   accent?: NexStatAccent
-  icon?: LucideIcon
+}
+
+const SPARKLINE_CONFIG: Record<
+  NexStatAccent,
+  { stroke: string; subtextClass: string; points: string; area: string }
+> = {
+  navy: {
+    stroke: '#031E49',
+    subtextClass: 'text-[#00B16A]',
+    points: 'M2 34 L18 28 L30 30 L44 19 L56 24 L72 13 L86 15 L100 6',
+    area: 'M2 34 L18 28 L30 30 L44 19 L56 24 L72 13 L86 15 L100 6 L100 38 L2 38 Z',
+  },
+  emerald: {
+    stroke: '#00B16A',
+    subtextClass: 'text-[#00B16A]',
+    points: 'M2 33 L16 25 L28 28 L42 18 L56 23 L70 14 L84 10 L100 7',
+    area: 'M2 33 L16 25 L28 28 L42 18 L56 23 L70 14 L84 10 L100 7 L100 38 L2 38 Z',
+  },
+  blue: {
+    stroke: '#0B5ED7',
+    subtextClass: 'text-[#0B5ED7]',
+    points: 'M2 34 L18 27 L32 29 L46 21 L60 22 L76 14 L88 16 L100 9',
+    area: 'M2 34 L18 27 L32 29 L46 21 L60 22 L76 14 L88 16 L100 9 L100 38 L2 38 Z',
+  },
+  amber: {
+    stroke: '#E0911F',
+    subtextClass: 'text-amber-600',
+    points: 'M2 34 L18 29 L30 24 L44 27 L58 17 L72 22 L86 12 L100 9',
+    area: 'M2 34 L18 29 L30 24 L44 27 L58 17 L72 22 L86 12 L100 9 L100 38 L2 38 Z',
+  },
+  red: {
+    stroke: '#DC2626',
+    subtextClass: 'text-red-600',
+    points: 'M2 31 L18 26 L32 29 L46 20 L60 24 L74 15 L88 19 L100 12',
+    area: 'M2 31 L18 26 L32 29 L46 20 L60 24 L74 15 L88 19 L100 12 L100 38 L2 38 Z',
+  },
 }
 
 export function NexStatCard({
@@ -112,42 +147,49 @@ export function NexStatCard({
   value,
   subtext,
   accent = 'navy',
-  icon: Icon,
 }: NexStatCardProps) {
-  const valueColors: Record<NexStatAccent, string> = {
-    navy: 'text-[#031E49]',
-    emerald: 'text-[#00B16A]',
-    blue: 'text-[#0B5ED7]',
-    amber: 'text-amber-600',
-    red: 'text-red-600',
-  }
-
-  const barColors: Record<NexStatAccent, string> = {
-    navy: 'bg-[#031E49]',
-    emerald: 'bg-[#00B16A]',
-    blue: 'bg-[#0B5ED7]',
-    amber: 'bg-amber-500',
-    red: 'bg-red-600',
-  }
+  const spark = SPARKLINE_CONFIG[accent]
+  const gradId = `nex-spark-${accent}-${label.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()}`
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(3,30,73,0.04)]">
-      <div className={`absolute inset-x-0 top-0 h-[3px] ${barColors[accent]}`} />
+    <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-4 py-4 shadow-[0_2px_10px_-3px_rgba(3,30,73,0.06)] transition hover:border-slate-300/90">
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="text-[11px] font-medium text-slate-500">{label}</div>
-          <div
-            className={`mt-1.5 text-xl font-bold tracking-tight tabular-nums ${valueColors[accent]}`}
-          >
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[22px] font-bold leading-tight tracking-tight text-[#031E49] tabular-nums">
             {value}
           </div>
-          {subtext && <div className="mt-1 truncate text-[11px] text-slate-500">{subtext}</div>}
+          <div className="mt-1 truncate text-xs font-medium text-slate-500">{label}</div>
         </div>
-        {Icon && (
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3F5F9] text-[#031E49]">
-            <Icon className="h-4 w-4" />
-          </div>
-        )}
+        <ChevronRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-300" />
+      </div>
+
+      <div className="mt-3 flex items-end justify-between gap-2">
+        <div className={`min-w-0 truncate text-[11px] font-semibold ${spark.subtextClass}`}>
+          {subtext || '\u00A0'}
+        </div>
+
+        <svg
+          viewBox="0 0 102 38"
+          aria-hidden="true"
+          className="h-8 w-20 shrink-0 overflow-visible"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={spark.stroke} stopOpacity="0.22" />
+              <stop offset="100%" stopColor={spark.stroke} stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
+          <path d={spark.area} fill={`url(#${gradId})`} />
+          <path
+            d={spark.points}
+            fill="none"
+            stroke={spark.stroke}
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </div>
     </div>
   )
