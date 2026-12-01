@@ -14,6 +14,7 @@ import {
   Save,
 } from 'lucide-react'
 import { OnboardingShell } from '@/components/onboarding/onboarding-shell'
+import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { useAuth } from '@/context/auth-context'
 import { ApiClientError, onboardingApi, organizationsApi } from '@/lib/api'
 
@@ -414,16 +415,12 @@ export default function BusinessOnboardingPage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="biz-logo" className="mb-1 block text-xs font-semibold text-[#061224]">
-                Business Logo URL
-              </label>
-              <input
+              <ImageUploadField
                 id="biz-logo"
-                type="url"
+                label="Business Logo"
+                purpose="ORGANIZATION_LOGO"
                 value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
-                placeholder="https://company.com/logo.png"
-                className="nex-input px-3 py-2"
+                onChange={setLogoUrl}
               />
             </div>
             <div className="sm:col-span-2">
@@ -754,10 +751,10 @@ export default function BusinessOnboardingPage() {
           </div>
           <div className="flex flex-wrap justify-center gap-2 pt-1">
             <Link
-              href="/organizations"
+              href="/dashboard/business"
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#031E49] px-4 py-2.5 text-xs font-bold text-white"
             >
-              Manage Business Profiles
+              Open Business Dashboard
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link

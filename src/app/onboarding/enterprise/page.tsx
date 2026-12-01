@@ -15,6 +15,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { OnboardingShell } from '@/components/onboarding/onboarding-shell'
+import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { useAuth } from '@/context/auth-context'
 import { ApiClientError, onboardingApi, organizationsApi } from '@/lib/api'
 import type { AuthorizedRepresentative } from '@/lib/types'
@@ -428,15 +429,12 @@ export default function EnterpriseOnboardingPage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="ent-logo" className="mb-1 block text-xs font-semibold text-[#061224]">
-                Institution Logo URL
-              </label>
-              <input
+              <ImageUploadField
                 id="ent-logo"
-                type="url"
+                label="Institution Logo"
+                purpose="ORGANIZATION_LOGO"
                 value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
-                className="nex-input px-3 py-2"
+                onChange={setLogoUrl}
               />
             </div>
             <div className="sm:col-span-2">
@@ -785,10 +783,10 @@ export default function EnterpriseOnboardingPage() {
           </div>
           <div className="flex justify-center pt-1">
             <Link
-              href="/organizations"
+              href="/dashboard/enterprise"
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#031E49] px-5 py-2.5 text-xs font-bold text-white"
             >
-              Manage Institutional Profile <ArrowRight className="h-3.5 w-3.5" />
+              Open Enterprise Command Center <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>

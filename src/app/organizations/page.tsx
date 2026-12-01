@@ -18,6 +18,7 @@ import {
   Users,
 } from 'lucide-react'
 import { CustomerShell } from '@/components/layout/customer-shell'
+import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { useAuth } from '@/context/auth-context'
 import { ApiClientError, organizationsApi } from '@/lib/api'
 import type {
@@ -58,6 +59,7 @@ function OrganizationsContent() {
   const [editRegisteredAddress, setEditRegisteredAddress] = useState('')
   const [editOperationalAddress, setEditOperationalAddress] = useState('')
   const [editDescription, setEditDescription] = useState('')
+  const [editLogoUrl, setEditLogoUrl] = useState('')
 
   // Create new business form state
   const [createLegalName, setCreateLegalName] = useState('')
@@ -126,6 +128,7 @@ function OrganizationsContent() {
     setEditRegisteredAddress(selectedOrg.registeredAddress)
     setEditOperationalAddress(selectedOrg.operationalAddress ?? '')
     setEditDescription(selectedOrg.description ?? '')
+    setEditLogoUrl(selectedOrg.logoUrl ?? '')
   }, [selectedOrg])
 
   const loadMembers = useCallback(async (orgId: string) => {
@@ -211,6 +214,7 @@ function OrganizationsContent() {
         registeredAddress: editRegisteredAddress.trim(),
         operationalAddress: editOperationalAddress.trim() || null,
         description: editDescription.trim() || null,
+        logoUrl: editLogoUrl.trim() || null,
       })
       await loadOrganizations(selectedOrg.id)
       setNotice('Organization profile saved.')
@@ -668,6 +672,16 @@ function OrganizationsContent() {
                         onChange={(e) => setEditDescription(e.target.value)}
                         disabled={!canEditSelected}
                         className="nex-input px-3 py-2 disabled:bg-slate-50"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <ImageUploadField
+                        id="org-edit-logo"
+                        label="Organization Logo"
+                        purpose="ORGANIZATION_LOGO"
+                        value={editLogoUrl}
+                        onChange={setEditLogoUrl}
+                        disabled={!canEditSelected}
                       />
                     </div>
                   </div>

@@ -1,19 +1,22 @@
 'use client'
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Suspense, useCallback, useEffect, useState, type FormEvent } from 'react'
 import { AlertCircle, CheckCircle2, Loader2, Search } from 'lucide-react'
 import { AdminShell } from '@/components/layout/admin-shell'
 import { useAuth } from '@/context/auth-context'
 import { ApiClientError, adminApi } from '@/lib/api'
 import type { OrganizationProfileData } from '@/lib/types'
 
-export default function AdminOrganizationsPage() {
+function AdminOrganizationsContent() {
+  const searchParams = useSearchParams()
+  const initialFilter = searchParams.get('filter') ?? ''
   const { permissions } = useAuth()
   const [orgs, setOrgs] = useState<OrganizationProfileData[]>([])
   const [selected, setSelected] = useState<OrganizationProfileData | null>(null)
   const [search, setSearch] = useState('')
   const [kind, setKind] = useState('')
-  const [verificationStatus, setVerificationStatus] = useState('')
+  const [verificationStatus, setVerificationStatus] = useState(initialFilter)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -24,6 +27,10 @@ export default function AdminOrganizationsPage() {
 
   const canReview = permissions.includes('admin:orgs:review')
   const canManageStatus = permissions.includes('admin:orgs:manage')
+
+  useEffect(() => {
+    setVerificationStatus(initialFilter)
+  }, [initialFilter])
 
   const loadOrganizations = useCallback(async () => {
     setLoading(true)
@@ -308,3 +315,18 @@ export default function AdminOrganizationsPage() {
     </AdminShell>
   )
 }
+
+export default function AdminOrganizationsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[100dvh] items-center justify-center bg-[#F8FAFC] text-xs font-semibold text-[#031E49]">
+          Loading organizations review queue...
+        </div>
+      }
+    >
+      <AdminOrganizationsContent />
+    </Suspense>
+  )
+}
+

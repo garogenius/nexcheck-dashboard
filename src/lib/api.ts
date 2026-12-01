@@ -1,24 +1,36 @@
 import type {
+  ActiveSessionItem,
   AdminAuditLogsData,
+  AdminMonitoringData,
   AdminOverviewData,
   AdminUserRow,
+  ApiEnvironment,
+  ApiRequestLogItem,
   AuthSessionData,
   AuthorizedRepresentative,
+  BusinessDashboardData,
+  DateRangeKey,
+  EnterpriseDashboardData,
+  IndividualDashboardData,
   IndividualProfileData,
   InternalAdminRole,
   KybDocumentMetadata,
   LoginPayload,
   LoginResponseData,
+  NotificationItem,
   OnboardingProgressData,
   OrganizationMemberData,
   OrganizationProfileData,
   OrganizationRole,
+  PlatformIncidentItem,
   PlatformSettingItem,
   RegisterPayload,
   RolePermissionMatrixData,
   SelectAccountTypePayload,
   TwoFactorSetupData,
+  UserPreferenceData,
   UserProfile,
+  VerificationRecordItem,
 } from './types'
 
 const API_BASE =
@@ -662,6 +674,315 @@ export const adminApi = {
     const res = await rawRequest<PlatformSettingItem>('/admin/settings', {
       method: 'PATCH',
       body: payload,
+    })
+    return res.data!
+  },
+
+  async getUserDetail(userId: string) {
+    const res = await rawRequest<
+      UserProfile & {
+        lastLoginAt: string | null
+        individualProfile: {
+          country: string | null
+          state: string | null
+          city: string | null
+          completionPercentage: number
+          isComplete: boolean
+        } | null
+        memberships: Array<{
+          id: string
+          role: OrganizationRole
+          status: string
+          organization: {
+            id: string
+            legalName: string
+            kind: string
+            status: string
+            verificationStatus: string
+          }
+        }>
+        recentActivity: Array<{
+          id: string
+          action: string
+          severity: string
+          outcome: string
+          ipAddress: string | null
+          reason: string | null
+          createdAt: string
+        }>
+      }
+    >(`/admin/users/${userId}`, { method: 'GET' })
+    return res.data!
+  },
+
+  async getMonitoring(range: DateRangeKey = '30d') {
+    const res = await rawRequest<AdminMonitoringData>(`/admin/monitoring?range=${range}`, {
+      method: 'GET',
+    })
+    return res.data!
+  },
+
+  async listIncidents() {
+    const res = await rawRequest<PlatformIncidentItem[]>('/admin/incidents', { method: 'GET' })
+    return res.data!
+  },
+
+  async createIncident(payload: {
+    title: string
+    service: string
+    severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
+    summary: string
+  }) {
+    const res = await rawRequest<PlatformIncidentItem>('/admin/incidents', {
+      method: 'POST',
+      body: payload,
+    })
+    return res.data!
+  },
+
+  async updateIncident(
+    incidentId: string,
+    payload: {
+      status: 'INVESTIGATING' | 'IDENTIFIED' | 'MONITORING' | 'RESOLVED'
+      summary?: string
+    }
+  ) {
+    const res = await rawRequest<PlatformIncidentItem>(`/admin/incidents/${incidentId}`, {
+      method: 'PATCH',
+      body: payload,
+    })
+    return res.data!
+  },
+}
+
+// --- Feature 03 API Clients ---
+
+export const uploadsApi = {
+  async uploadImage(payload: {
+    purpose: 'PROFILE_PICTURE' | 'ORGANIZATION_LOGO'
+    filename: string
+    mimeType: 'image/png' | 'image/jpeg' | 'image/webp'
+    dataBase64: string
+  }) {
+    const res = await rawRequest<{
+      id: string
+      url: string
+      path: string
+      filename: string
+      mimeType: string
+      sizeBytes: number
+      createdAt: string
+    }>('/uploads/image', { method: 'POST', body: payload })
+    return res.data!
+  },
+}
+
+export const accountApi = {
+  async listNotifications(params?: { page?: number; limit?: number; unreadOnly?: boolean; organizationId?: string }) {
+    const qs = new URLSearchParams()
+    if (params?.page) qs.set('page', String(params.page))
+    if (params?.limit) qs.set('limit', String(params.limit))
+    if (params?.unreadOnly) qs.set('unreadOnly', 'true')
+    if (params?.organizationId) qs.set('organizationId', params.organizationId)
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    const res = await rawRequest<{
+      items: NotificationItem[]
+      unreadCount: number
+      pagination: { page: number; limit: number; total: number; totalPages: number }
+    }>(`/account/notifications${suffix}`, { method: 'GET' })
+    return res.data!
+  },
+
+  async markNotificationRead(id: string) {
+    const res = await rawRequest<NotificationItem>(`/account/notifications/${id}/read`, {
+      method: 'PATCH',
+      body: {},
+    })
+    return res.data!
+  },
+
+  async markAllNotificationsRead() {
+    const res = await rawRequest<{ markedRead: number }>('/account/notifications/read-all', {
+      method: 'POST',
+      body: {},
+    })
+    return res.data!
+  },
+
+  async getPreferences() {
+    const res = await rawRequest<UserPreferenceData>('/account/preferences', { method: 'GET' })
+    return res.data!
+  },
+
+  async updatePreferences(payload: Partial<Omit<UserPreferenceData, 'consentUpdatedAt' | 'updatedAt'>>) {
+    const res = await rawRequest<UserPreferenceData>('/account/preferences', {
+      method: 'PUT',
+      body: payload,
+    })
+    return res.data!
+  },
+
+  async listSessions() {
+    const res = await rawRequest<ActiveSessionItem[]>('/account/sessions', { method: 'GET' })
+    return res.data!
+  },
+
+  async revokeSession(sessionId: string) {
+    const res = await rawRequest<{ revokedSessionId: string }>(`/account/sessions/${sessionId}`, {
+      method: 'DELETE',
+    })
+    return res.data!
+  },
+
+  async changePassword(payload: {
+    currentPassword: string
+    newPassword: string
+    confirmPassword: string
+  }) {
+    const res = await rawRequest<{ changed: boolean }>('/account/change-password', {
+      method: 'POST',
+      body: payload,
+    })
+    return res.data!
+  },
+}
+
+export const dashboardsApi = {
+  async getIndividualOverview(range: DateRangeKey = '30d') {
+    const res = await rawRequest<IndividualDashboardData>(
+      `/dashboards/individual/overview?range=${range}`,
+      { method: 'GET' }
+    )
+    return res.data!
+  },
+
+  async listIndividualVerifications(params?: {
+    page?: number
+    limit?: number
+    status?: string
+    category?: string
+    search?: string
+  }) {
+    const qs = new URLSearchParams()
+    if (params?.page) qs.set('page', String(params.page))
+    if (params?.limit) qs.set('limit', String(params.limit))
+    if (params?.status) qs.set('status', params.status)
+    if (params?.category) qs.set('category', params.category)
+    if (params?.search) qs.set('search', params.search)
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    const res = await rawRequest<{
+      items: VerificationRecordItem[]
+      pagination: { page: number; limit: number; total: number; totalPages: number }
+    }>(`/dashboards/individual/verifications${suffix}`, { method: 'GET' })
+    return res.data!
+  },
+
+  async listIndividualActivity(params?: { page?: number; limit?: number; search?: string }) {
+    const qs = new URLSearchParams()
+    if (params?.page) qs.set('page', String(params.page))
+    if (params?.limit) qs.set('limit', String(params.limit))
+    if (params?.search) qs.set('search', params.search)
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    const res = await rawRequest<{
+      items: Array<{
+        id: string
+        action: string
+        severity: string
+        outcome: string
+        ipAddress: string | null
+        userAgent: string | null
+        reason: string | null
+        createdAt: string
+      }>
+      pagination: { page: number; limit: number; total: number; totalPages: number }
+    }>(`/dashboards/individual/activity${suffix}`, { method: 'GET' })
+    return res.data!
+  },
+
+  async getBusinessOverview(params?: {
+    organizationId?: string
+    environment?: ApiEnvironment
+    range?: DateRangeKey
+  }) {
+    const qs = new URLSearchParams()
+    if (params?.organizationId) qs.set('organizationId', params.organizationId)
+    if (params?.environment) qs.set('environment', params.environment)
+    if (params?.range) qs.set('range', params.range)
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    const res = await rawRequest<BusinessDashboardData>(`/dashboards/business/overview${suffix}`, {
+      method: 'GET',
+      ...(params?.organizationId ? { headers: { 'X-Organization-Id': params.organizationId } } : {}),
+    })
+    return res.data!
+  },
+
+  async listBusinessActivity(params?: {
+    organizationId?: string
+    environment?: ApiEnvironment
+    page?: number
+    limit?: number
+    service?: string
+  }) {
+    const qs = new URLSearchParams()
+    if (params?.organizationId) qs.set('organizationId', params.organizationId)
+    if (params?.environment) qs.set('environment', params.environment)
+    if (params?.page) qs.set('page', String(params.page))
+    if (params?.limit) qs.set('limit', String(params.limit))
+    if (params?.service) qs.set('service', params.service)
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    const res = await rawRequest<{
+      items: ApiRequestLogItem[]
+      pagination: { page: number; limit: number; total: number; totalPages: number }
+    }>(`/dashboards/business/activity${suffix}`, {
+      method: 'GET',
+      ...(params?.organizationId ? { headers: { 'X-Organization-Id': params.organizationId } } : {}),
+    })
+    return res.data!
+  },
+
+  async getEnterpriseOverview(params?: {
+    organizationId?: string
+    environment?: ApiEnvironment
+    range?: DateRangeKey
+  }) {
+    const qs = new URLSearchParams()
+    if (params?.organizationId) qs.set('organizationId', params.organizationId)
+    if (params?.environment) qs.set('environment', params.environment)
+    if (params?.range) qs.set('range', params.range)
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    const res = await rawRequest<EnterpriseDashboardData>(
+      `/dashboards/enterprise/overview${suffix}`,
+      {
+        method: 'GET',
+        ...(params?.organizationId
+          ? { headers: { 'X-Organization-Id': params.organizationId } }
+          : {}),
+      }
+    )
+    return res.data!
+  },
+
+  async listEnterpriseAudit(params?: { organizationId?: string; page?: number; limit?: number }) {
+    const qs = new URLSearchParams()
+    if (params?.organizationId) qs.set('organizationId', params.organizationId)
+    if (params?.page) qs.set('page', String(params.page))
+    if (params?.limit) qs.set('limit', String(params.limit))
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    const res = await rawRequest<{
+      items: Array<{
+        id: string
+        action: string
+        severity: string
+        outcome: string
+        email: string | null
+        ipAddress: string | null
+        reason: string | null
+        createdAt: string
+      }>
+      pagination: { page: number; limit: number; total: number; totalPages: number }
+    }>(`/dashboards/enterprise/audit${suffix}`, {
+      method: 'GET',
+      ...(params?.organizationId ? { headers: { 'X-Organization-Id': params.organizationId } } : {}),
     })
     return res.data!
   },

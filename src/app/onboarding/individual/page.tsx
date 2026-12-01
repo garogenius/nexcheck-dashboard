@@ -13,6 +13,7 @@ import {
   UserCheck,
 } from 'lucide-react'
 import { OnboardingShell } from '@/components/onboarding/onboarding-shell'
+import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { useAuth } from '@/context/auth-context'
 import { ApiClientError, onboardingApi, profileApi } from '@/lib/api'
 
@@ -324,17 +325,13 @@ export default function IndividualOnboardingPage() {
               </select>
             </div>
 
-            <div>
-              <label htmlFor="ind-avatar" className="mb-1 block text-xs font-semibold text-[#061224]">
-                Profile Picture URL
-              </label>
-              <input
+            <div className="sm:col-span-2">
+              <ImageUploadField
                 id="ind-avatar"
-                type="url"
-                placeholder="https://example.com/photo.jpg"
+                label="Profile Picture"
+                purpose="PROFILE_PICTURE"
                 value={profilePictureUrl}
-                onChange={(e) => setProfilePictureUrl(e.target.value)}
-                className="nex-input px-3 py-2"
+                onChange={setProfilePictureUrl}
               />
             </div>
           </div>
@@ -576,10 +573,10 @@ export default function IndividualOnboardingPage() {
           </div>
           <div className="flex justify-center pt-1">
             <Link
-              href="/profile"
+              href="/dashboard/individual"
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#031E49] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#061224]"
             >
-              Go to Individual Profile
+              Open Individual Dashboard
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>

@@ -8,6 +8,7 @@ import {
   Check,
   ChevronDown,
   ClipboardCheck,
+  LayoutDashboard,
   Loader2,
   LogOut,
   Plus,
@@ -106,7 +107,17 @@ export function CustomerShell({
     user.accountType === 'BANKING_ENTERPRISE' ||
     organizations.length > 0
 
+  const dashboardHref =
+    user.accountType === 'BANKING_ENTERPRISE'
+      ? '/dashboard/enterprise'
+      : user.accountType === 'BUSINESS_CORPORATE'
+        ? '/dashboard/business'
+        : '/dashboard/individual'
+
   const navItems = [
+    ...(user.onboardingCompleted
+      ? [{ href: dashboardHref, label: 'Dashboard', icon: LayoutDashboard }]
+      : []),
     { href: '/profile', label: 'Individual Profile', icon: User },
     ...(showOrganizationsNav
       ? [
@@ -136,7 +147,10 @@ export function CustomerShell({
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-            <Link href={showOrganizationsNav ? '/organizations' : '/profile'} className="shrink-0">
+            <Link
+              href={user.onboardingCompleted ? dashboardHref : showOrganizationsNav ? '/organizations' : '/profile'}
+              className="shrink-0"
+            >
               <img
                 src={assetUrl('/brand/nexcheck-logo-light.png')}
                 alt="NexCheck"

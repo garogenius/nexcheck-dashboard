@@ -2,9 +2,12 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
+  Activity,
+  AlertTriangle,
   Building2,
+  ClipboardCheck,
   FileSearch,
   KeyRound,
   LayoutDashboard,
@@ -25,14 +28,20 @@ interface AdminShellProps {
   children: ReactNode
 }
 
-const ADMIN_NAV = [
-  { href: '/admin', label: 'Overview', icon: LayoutDashboard, permission: 'admin:dashboard:read' },
-  { href: '/admin/users', label: 'User Management', icon: Users, permission: 'admin:users:read' },
+export const ADMIN_NAV = [
+  { href: '/admin', label: 'Platform Overview', icon: LayoutDashboard, permission: 'admin:dashboard:read' },
+  { href: '/admin/users', label: 'Users', icon: Users, permission: 'admin:users:read' },
   {
     href: '/admin/organizations',
-    label: 'Organizations & Review',
+    label: 'Organizations',
     icon: Building2,
     permission: 'admin:orgs:read',
+  },
+  {
+    href: '/admin/organizations?filter=PENDING_REVIEW',
+    label: 'Verification Review',
+    icon: ClipboardCheck,
+    permission: 'admin:orgs:review',
   },
   {
     href: '/admin/administrators',
@@ -47,10 +56,22 @@ const ADMIN_NAV = [
     permission: 'admin:roles:read',
   },
   {
+    href: '/admin/monitoring',
+    label: 'Platform Monitoring',
+    icon: Activity,
+    permission: 'admin:monitoring:read',
+  },
+  {
     href: '/admin/audit-logs',
     label: 'Audit Logs',
     icon: FileSearch,
     permission: 'admin:audit:read',
+  },
+  {
+    href: '/admin/incidents',
+    label: 'Incidents',
+    icon: AlertTriangle,
+    permission: 'admin:incidents:read',
   },
   {
     href: '/admin/settings',
@@ -64,6 +85,13 @@ export function AdminShell({ title, subtitle, requiredPermission, children }: Ad
   const router = useRouter()
   const pathname = usePathname()
   const { user, permissions, twoFactorVerified, isLoading, logout } = useAuth()
+  const [currentSearch, setCurrentSearch] = useState('')
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setCurrentSearch(window.location.search)
+    }
+  }, [pathname])
 
   useEffect(() => {
     if (isLoading) return
@@ -95,7 +123,7 @@ export function AdminShell({ title, subtitle, requiredPermission, children }: Ad
   const hasPagePermission = !requiredPermission || permissions.includes(requiredPermission)
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-[#F8FAFC]">
+    <div className="flex min-h-[100dvh] flex-col overflow-x-hidden bg-[#F8FAFC]">
       <header className="sticky top-0 z-30 border-b border-[#061224] bg-[#031E49] text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <div className="flex items-center gap-3">
@@ -108,7 +136,7 @@ export function AdminShell({ title, subtitle, requiredPermission, children }: Ad
             </Link>
             <span className="hidden h-4 w-px bg-white/20 sm:inline-block" />
             <span className="hidden text-xs font-semibold text-slate-200 sm:inline">
-              Internal Administration Console
+              NexCheck Administration Command Center
             </span>
           </div>
 
@@ -136,14 +164,23 @@ export function AdminShell({ title, subtitle, requiredPermission, children }: Ad
             className="flex flex-row gap-1.5 overflow-x-auto rounded-xl border border-slate-200 bg-white p-2 lg:flex-col"
           >
             {visibleNav.map(({ href, label, icon: Icon }) => {
-              const active =
-                href === '/admin'
-                  ? pathname === '/admin' || pathname === '/admin/'
-                  : pathname?.startsWith(href)
+              const [baseHref, queryPart] = href.split('?')
+              const normalizedPath = pathname?.replace(/\/$/, '') || ''
+              let active = false
+              if (href === '/admin') {
+                active = normalizedPath === '/admin'
+              } else if (queryPart) {
+                active = normalizedPath === baseHref && currentSearch.includes(queryPart)
+              } else if (baseHref === '/admin/organizations') {
+                active = normalizedPath === baseHref && !currentSearch.includes('filter=PENDING_REVIEW')
+              } else {
+                active = normalizedPath.startsWith(baseHref)
+              }
               return (
                 <Link
                   key={href}
                   href={href}
+                  onClick={() => setCurrentSearch(queryPart ? `?${queryPart}` : '')}
                   className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                     active
                       ? 'bg-[#031E49] text-white'

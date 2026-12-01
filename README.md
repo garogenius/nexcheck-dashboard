@@ -11,6 +11,9 @@ Official frontend web portal for **NexCheck** (Nohhby Technologies Limited), bui
   - Individual Profile management (`/profile`) with live completion indicator.
   - Multi-Business & Institutional Organization management (`/organizations`) with active business switcher, default selection, archiving, and RBAC member/role management (`OWNER`, `ADMIN`, `DEVELOPER`, `VIEWER`).
   - Internal Administration Dashboard Foundation (`/admin`, `/admin/users`, `/admin/organizations`, `/admin/administrators`, `/admin/roles`, `/admin/audit-logs`, `/admin/settings`) strictly isolated to MFA-verified internal staff with granular permission gating.
+- [x] **Feature 03 — Role-Based Dashboards & Command Centers**: Complete
+  - Onboarding refinements: left-side vertical step progress sidebar on all onboarding flows and persistent file-upload image inputs (`ImageUploadField`) replacing URL text fields across onboarding, profile, and organization forms.
+  - Four independent role-based dashboards with live database-backed analytics: Individual (`/dashboard/individual`), Business / Corporate (`/dashboard/business` with active business switcher & Sandbox/Live toggle), Banking / Enterprise (`/dashboard/enterprise` command center), and NexCheck Administration Command Center (`/admin`, `/admin/users` detail view, `/admin/organizations?filter=PENDING_REVIEW`, `/admin/monitoring`, `/admin/incidents`).
 
 ## Environment Variables
 

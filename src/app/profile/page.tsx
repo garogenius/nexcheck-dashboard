@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { AlertCircle, CheckCircle2, Loader2, Save, ShieldCheck, User } from 'lucide-react'
 import { CustomerShell } from '@/components/layout/customer-shell'
+import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { useAuth } from '@/context/auth-context'
 import { ApiClientError, profileApi } from '@/lib/api'
 import type { IndividualProfileData } from '@/lib/types'
@@ -252,17 +253,13 @@ export default function IndividualProfilePage() {
                 </select>
               </div>
 
-              <div>
-                <label htmlFor="prof-pic" className="mb-1 block text-xs font-semibold text-[#061224]">
-                  Profile Picture URL
-                </label>
-                <input
+              <div className="sm:col-span-2">
+                <ImageUploadField
                   id="prof-pic"
-                  type="url"
+                  label="Profile Picture"
+                  purpose="PROFILE_PICTURE"
                   value={profilePictureUrl}
-                  onChange={(e) => setProfilePictureUrl(e.target.value)}
-                  placeholder="https://example.com/avatar.png"
-                  className="nex-input px-3 py-2"
+                  onChange={setProfilePictureUrl}
                 />
               </div>
 

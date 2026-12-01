@@ -69,8 +69,8 @@ describe('Feature 02 — Onboarding & Internal Administration UI Tests', () => {
       </AdminShell>
     )
 
-    expect(screen.getByText('Overview')).toBeInTheDocument()
-    expect(screen.getByText('User Management')).toBeInTheDocument()
+    expect(screen.getByText('Platform Overview')).toBeInTheDocument()
+    expect(screen.getByText('Users')).toBeInTheDocument()
     expect(screen.queryByText('Platform Settings')).not.toBeInTheDocument()
     expect(screen.queryByText('Administrators')).not.toBeInTheDocument()
     expect(screen.queryByText('Secret Audit Data')).not.toBeInTheDocument()

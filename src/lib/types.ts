@@ -237,6 +237,11 @@ export interface AdminOverviewData {
     enterpriseOrganizations: number
     pendingOrganizationReviews: number
     approvedOrganizations: number
+    totalApiRequests?: number
+    totalVerifications?: number
+    openIncidents?: number
+    serverUptimeSeconds?: number
+    databaseLatencyMs?: number
   }
   recentPlatformActivities: Array<{
     id: string
@@ -259,6 +264,7 @@ export interface AdminOverviewData {
     summary: string
     createdAt: string
   }>
+  recentIncidents?: PlatformIncidentItem[]
 }
 
 export interface AdminUserRow extends UserProfile {
@@ -304,4 +310,309 @@ export interface PlatformSettingItem {
   description: string | null
   updatedByUserId: string | null
   updatedAt: string
+}
+
+// --- Feature 03 Types ---
+
+export type ApiEnvironment = 'SANDBOX' | 'LIVE'
+export type DateRangeKey = '7d' | '30d' | '90d'
+
+export interface DailySeriesPoint {
+  date: string
+  total: number
+  success: number
+  failed: number
+  pending?: number
+}
+
+export interface NotificationItem {
+  id: string
+  category: string
+  title: string
+  message: string
+  read: boolean
+  readAt: string | null
+  createdAt: string
+}
+
+export interface UserPreferenceData {
+  emailNotifications: boolean
+  securityAlerts: boolean
+  verificationAlerts: boolean
+  marketingUpdates: boolean
+  identityDataConsent: boolean
+  consentUpdatedAt: string | null
+  activeEnvironment: ApiEnvironment
+  updatedAt: string
+}
+
+export interface ActiveSessionItem {
+  id: string
+  ipAddress: string | null
+  userAgent: string | null
+  rememberMe: boolean
+  twoFactorVerified: boolean
+  isCurrent: boolean
+  lastUsedAt: string
+  createdAt: string
+  expiresAt: string
+}
+
+export interface VerificationRecordItem {
+  id: string
+  category: 'IDENTITY' | 'DOCUMENT' | 'BIOMETRIC' | 'NAME_ENQUIRY'
+  serviceName: string
+  subjectReference: string
+  status: 'PENDING' | 'SUCCESS' | 'FAILED'
+  latencyMs: number
+  environment: ApiEnvironment
+  createdAt: string
+}
+
+export interface ApiRequestLogItem {
+  id: string
+  environment: ApiEnvironment
+  service: string
+  endpoint: string
+  method: string
+  statusCode: number
+  success: boolean
+  responseTimeMs: number
+  createdAt: string
+}
+
+export interface PlatformIncidentItem {
+  id: string
+  title: string
+  service: string
+  severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
+  status: 'INVESTIGATING' | 'IDENTIFIED' | 'MONITORING' | 'RESOLVED'
+  summary: string
+  resolvedAt: string | null
+  createdAt: string
+  updatedAt: string
+  reportedBy?: { id: string; fullName: string; email: string } | null
+}
+
+export interface IndividualDashboardData {
+  range: DateRangeKey
+  welcomeName: string
+  accountStatus: string
+  profileCompletionPercentage: number
+  profileComplete: boolean
+  identityVerificationStatus: string
+  individualProfile: IndividualProfileData | null
+  metrics: {
+    totalVerifications: number
+    successfulVerifications: number
+    pendingVerifications: number
+    failedVerifications: number
+  }
+  dailySeries: DailySeriesPoint[]
+  availableVerificationServices: Array<{
+    code: string
+    name: string
+    description: string
+    status: string
+  }>
+  nexPass: {
+    status: string
+    credentialStatus: string
+    notice: string
+    availableCredentials: Array<{
+      type: string
+      title: string
+      requirement: string
+      status: string
+    }>
+    credentialHistory: Array<{ id: string; action: string; timestamp: string }>
+  }
+  privacyConsent: {
+    identityDataConsent: boolean
+    consentUpdatedAt: string | null
+  }
+  recentVerifications: VerificationRecordItem[]
+  recentActivities: Array<{
+    id: string
+    action: string
+    severity: string
+    outcome: string
+    ipAddress: string | null
+    reason: string | null
+    createdAt: string
+  }>
+  notifications: {
+    unreadCount: number
+    items: NotificationItem[]
+  }
+}
+
+export interface BusinessDashboardData {
+  hasOrganization: boolean
+  range: DateRangeKey
+  environment: ApiEnvironment
+  organization: OrganizationProfileData | null
+  metrics: {
+    apiRequestVolume: number
+    totalVerifications: number
+    successfulVerifications: number
+    failedVerifications: number
+    pendingVerifications: number
+    apiSuccessRate: number
+    avgResponseTimeMs: number
+  }
+  dailyApiSeries: DailySeriesPoint[]
+  apiByService: Array<{
+    service: string
+    total: number
+    success: number
+    failed: number
+    avgLatencyMs: number
+  }>
+  verificationByCategory: Record<
+    'IDENTITY' | 'DOCUMENT' | 'BIOMETRIC',
+    { total: number; success: number; failed: number; pending: number }
+  >
+  environmentBreakdown: { sandbox: number; live: number }
+  recentApiActivities: ApiRequestLogItem[]
+  recentVerifications?: VerificationRecordItem[]
+  recentBusinessActivities: Array<{
+    id: string
+    action: string
+    severity: string
+    outcome: string
+    email: string | null
+    reason: string | null
+    createdAt: string
+  }>
+  notifications: {
+    unreadCount: number
+    items: NotificationItem[]
+  }
+}
+
+export interface EnterpriseDashboardData {
+  hasOrganization: boolean
+  range: DateRangeKey
+  environment: ApiEnvironment
+  institution: OrganizationProfileData | null
+  metrics?: {
+    totalApiRequests: number
+    totalIdentityVerifications: number
+    accountNameEnquiryRequests: number
+    idempotencyOperations: number
+    fraudScoringRequests: number
+    blockedOrFlaggedTransactions: number
+    apiAvailability: number
+    apiSuccessRate: number
+    avgResponseTimeMs: number
+  }
+  identityOperations?: {
+    total: number
+    success: number
+    failed: number
+    pending: number
+    successRate: number
+    failureRate: number
+    dailySeries: DailySeriesPoint[]
+    recentActivities: VerificationRecordItem[]
+  }
+  transactionSecurity?: {
+    idempotencyOperations: number
+    duplicatesPrevented: number
+    payloadMismatches: number
+    fraudScoringRequests: number
+    blockedOrFlagged: number
+    riskDistribution: Record<'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL', number>
+    recentEvents: Array<{
+      id: string
+      eventType: string
+      riskLevel: string
+      riskScore: number | null
+      referenceId: string
+      summary: string
+      createdAt: string
+    }>
+  }
+  bankingIntelligence?: {
+    totalEnquiries: number
+    matched: number
+    partialMatch: number
+    mismatch: number
+    avgMatchScore: number
+    bankDirectoryCount: number
+    bankNetworkHealth: Array<{
+      bankCode: string
+      bankName: string
+      status: string
+      enquiries: number
+      avgLatencyMs: number
+    }>
+    recentEnquiries: Array<{
+      id: string
+      bankCode: string
+      bankName: string
+      matchScore: number | null
+      status: string
+      bankHealthStatus: string
+      latencyMs: number
+      createdAt: string
+    }>
+  }
+  apiOverview?: {
+    dailySeries: DailySeriesPoint[]
+    byService: Array<{ service: string; total: number; success: number; failed: number }>
+    recentRequests: ApiRequestLogItem[]
+  }
+  recentSecurityAudit?: Array<{
+    id: string
+    action: string
+    severity: string
+    outcome: string
+    email: string | null
+    ipAddress: string | null
+    reason: string | null
+    createdAt: string
+  }>
+  notifications?: {
+    unreadCount: number
+    items: NotificationItem[]
+  }
+}
+
+export interface AdminMonitoringData {
+  range: DateRangeKey
+  health: {
+    apiServiceStatus: string
+    databaseStatus: string
+    databaseLatencyMs: number
+    serverUptimeSeconds: number
+    memoryRssMb: number
+    availabilityPercent: number
+  }
+  metrics: {
+    totalRequests: number
+    failedRequests: number
+    errorRatePercent: number
+    avgLatencyMs: number
+    openIncidents: number
+  }
+  dailySeries: DailySeriesPoint[]
+  serviceBreakdown: Array<{
+    service: string
+    requests: number
+    errors: number
+    errorRatePercent: number
+    avgLatencyMs: number
+  }>
+  incidents: PlatformIncidentItem[]
+  recentSystemActivities: Array<{
+    id: string
+    action: string
+    severity: string
+    outcome: string
+    email: string | null
+    reason: string | null
+    createdAt: string
+  }>
 }
