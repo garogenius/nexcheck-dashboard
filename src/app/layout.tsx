@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
 import { AuthProvider } from '@/context/auth-context'
+import { assetUrl } from '@/lib/assets'
 import './globals.css'
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -23,13 +24,13 @@ export const metadata: Metadata = {
     template: '%s | NexCheck',
   },
   description:
-    'Enterprise-grade identity verification, banking directory, idempotency protection, and transaction security portal by Nohhby Technologies Limited.',
+    'Enterprise identity verification, banking directory, idempotency protection, and transaction security portal by Nohhby Technologies Limited.',
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/brand/nexcheck-icon.png', type: 'image/png' },
+      { url: assetUrl('/favicon.ico'), sizes: 'any' },
+      { url: assetUrl('/brand/nexcheck-icon.png'), type: 'image/png' },
     ],
-    apple: '/brand/nexcheck-icon-dark.png',
+    apple: assetUrl('/brand/nexcheck-icon-dark.png'),
   },
 }
 

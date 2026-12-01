@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useAuth } from '@/context/auth-context'
+import { assetUrl } from '@/lib/assets'
 
 export default function HomePage() {
   const router = useRouter()
@@ -21,7 +22,7 @@ export default function HomePage() {
   return (
     <main className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-[#F8FAFC]">
       <img
-        src="/brand/nexcheck-logo-light.png"
+        src={assetUrl('/brand/nexcheck-logo-light.png')}
         alt="NexCheck"
         className="h-9 w-auto object-contain"
       />

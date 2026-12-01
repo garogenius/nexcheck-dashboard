@@ -37,7 +37,6 @@ export function LoginForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isResending, setIsResending] = useState(false)
 
-  // 2FA challenge / mandatory setup state
   const [twoFactorChallenge, setTwoFactorChallenge] = useState<TwoFactorChallengeData | null>(null)
   const [twoFactorSetup, setTwoFactorSetup] = useState<TwoFactorSetupData | null>(null)
   const [totpCode, setTotpCode] = useState('')
@@ -160,24 +159,20 @@ export function LoginForm() {
       setCopiedSecret(true)
       setTimeout(() => setCopiedSecret(false), 2000)
     } catch {
-      // Clipboard API unavailable in non-secure contexts
+      // Clipboard unavailable
     }
   }
 
-  // Step 3: Show newly generated backup codes once before entering onboarding
   if (backupCodes && pendingSession) {
     return (
       <div className="space-y-4">
         <div>
-          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#00B16A]/10 px-2.5 py-1 text-xs font-semibold text-[#00B16A]">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            2FA Activated
-          </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[#031E49]">
             Save Your Recovery Codes
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            Store these single-use codes securely. They will not be shown again.
+            Two-factor authentication is active. Store these single-use codes securely — they will
+            not be displayed again.
           </p>
         </div>
 
@@ -196,7 +191,7 @@ export function LoginForm() {
             className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#031E49] transition hover:bg-[#F8FAFC]"
           >
             <Copy className="h-3.5 w-3.5" />
-            {copiedSecret ? 'Copied!' : 'Copy Codes'}
+            {copiedSecret ? 'Copied' : 'Copy Codes'}
           </button>
           <button
             type="button"
@@ -210,23 +205,16 @@ export function LoginForm() {
     )
   }
 
-  // Step 2: Mandatory Enterprise 2FA Setup OR 2FA Code Challenge
   if (twoFactorChallenge) {
     return (
-      <div className="space-y-3.5">
+      <div className="space-y-4">
         <div>
-          <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#031E49]/8 px-2.5 py-0.5 text-[11px] font-bold text-[#031E49]">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#00B16A]" />
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#031E49]">
             {twoFactorChallenge.twoFactorSetupRequired
-              ? 'Mandatory Enterprise 2FA Setup'
+              ? 'Set Up Two-Factor Authentication'
               : 'Two-Factor Verification'}
-          </div>
-          <h1 className="text-xl font-extrabold tracking-tight text-[#031E49] sm:text-2xl">
-            {twoFactorChallenge.twoFactorSetupRequired
-              ? 'Protect Your Account'
-              : 'Enter Authenticator Code'}
           </h1>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-slate-600">
             {twoFactorChallenge.twoFactorSetupRequired
               ? 'Scan this QR code in Google Authenticator, Authy, or Microsoft Authenticator.'
               : `Enter the 6-digit code from your authenticator app for ${twoFactorChallenge.user.email}.`}
@@ -251,9 +239,7 @@ export function LoginForm() {
               className="h-28 w-28 shrink-0 rounded-lg border border-slate-200 bg-white p-1"
             />
             <div className="min-w-0 flex-1 space-y-1.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                Manual Setup Key
-              </p>
+              <p className="text-[11px] font-semibold text-slate-500">Manual Setup Key</p>
               <p className="break-all rounded-md border border-slate-200 bg-white px-2 py-1 font-mono text-[11px] font-bold text-[#031E49]">
                 {twoFactorSetup.secret}
               </p>
@@ -269,12 +255,9 @@ export function LoginForm() {
           </div>
         )}
 
-        <form onSubmit={handleVerifyTwoFactor} noValidate className="space-y-3">
+        <form onSubmit={handleVerifyTwoFactor} noValidate className="space-y-3.5">
           <div>
-            <label
-              htmlFor="totp-code"
-              className="mb-1 block text-xs font-semibold text-[#061224]"
-            >
+            <label htmlFor="totp-code" className="mb-1.5 block text-xs font-semibold text-[#061224]">
               6-Digit Code {!twoFactorChallenge.twoFactorSetupRequired && 'or Backup Code'}{' '}
               <span className="text-red-500">*</span>
             </label>
@@ -301,7 +284,7 @@ export function LoginForm() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#031E49] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#061224] focus:outline-none focus:ring-2 focus:ring-[#00B16A] disabled:cursor-not-allowed disabled:opacity-65"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#031E49] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#061224] focus:outline-none focus:ring-2 focus:ring-[#00B16A] disabled:cursor-not-allowed disabled:opacity-65"
           >
             {isSubmitting ? (
               <>
@@ -335,11 +318,10 @@ export function LoginForm() {
     )
   }
 
-  // Step 1: Primary Login Form (matching supplied login design screenshot in official NexCheck palette)
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-[#031E49] sm:text-[1.75rem]">
+        <h1 className="text-[1.75rem] font-extrabold tracking-tight text-[#031E49]">
           Welcome Back
         </h1>
         <p className="mt-1 text-sm text-slate-500">
@@ -350,7 +332,7 @@ export function LoginForm() {
       {infoMessage && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-xl border border-[#00B16A]/30 bg-[#00B16A]/10 px-3 py-2.5 text-xs font-medium text-[#031E49]"
+          className="flex items-start gap-2 rounded-xl border border-[#00B16A]/30 bg-[#00B16A]/10 px-3.5 py-2.5 text-xs font-medium text-[#031E49]"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00B16A]" />
           <span>{infoMessage}</span>
@@ -360,7 +342,7 @@ export function LoginForm() {
       {formError && (
         <div
           role="alert"
-          className="space-y-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700"
+          className="space-y-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
         >
           <div className="flex items-start gap-2">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -379,14 +361,14 @@ export function LoginForm() {
         </div>
       )}
 
-      <form onSubmit={handleLoginSubmit} noValidate className="space-y-3.5">
+      <form onSubmit={handleLoginSubmit} noValidate className="space-y-4">
         <div>
-          <label htmlFor="login-email" className="mb-1 block text-xs font-semibold text-[#061224]">
+          <label htmlFor="login-email" className="mb-1.5 block text-xs font-semibold text-[#061224]">
             Email Address <span className="text-red-500">*</span>
           </label>
           <div className="relative">
             <Mail
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
               aria-hidden="true"
             />
             <input
@@ -401,25 +383,25 @@ export function LoginForm() {
                 if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: '' }))
               }}
               aria-invalid={Boolean(fieldErrors.email)}
-              className={`nex-input py-2.5 pl-9 pr-3 ${fieldErrors.email ? 'nex-input-error' : ''}`}
+              className={`nex-input py-3 pl-10 pr-3.5 ${fieldErrors.email ? 'nex-input-error' : ''}`}
               required
             />
           </div>
           {fieldErrors.email && (
-            <p className="mt-1 text-[11px] font-medium text-red-600">{fieldErrors.email}</p>
+            <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.email}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="login-password"
-            className="mb-1 block text-xs font-semibold text-[#061224]"
+            className="mb-1.5 block text-xs font-semibold text-[#061224]"
           >
             Password <span className="text-red-500">*</span>
           </label>
           <div className="relative">
             <Lock
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
               aria-hidden="true"
             />
             <input
@@ -434,30 +416,30 @@ export function LoginForm() {
                 if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: '' }))
               }}
               aria-invalid={Boolean(fieldErrors.password)}
-              className={`nex-input py-2.5 pl-9 pr-10 ${fieldErrors.password ? 'nex-input-error' : ''}`}
+              className={`nex-input py-3 pl-10 pr-11 ${fieldErrors.password ? 'nex-input-error' : ''}`}
               required
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-[#031E49]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-[#031E49]"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
           {fieldErrors.password && (
-            <p className="mt-1 text-[11px] font-medium text-red-600">{fieldErrors.password}</p>
+            <p className="mt-1 text-xs font-medium text-red-600">{fieldErrors.password}</p>
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-0.5">
+        <div className="flex items-center justify-between">
           <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-[#031E49] accent-[#031E49]"
+              className="h-4 w-4 rounded border-slate-300 accent-[#031E49]"
             />
             Remember me
           </label>
@@ -473,7 +455,7 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#031E49] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#061224] focus:outline-none focus:ring-2 focus:ring-[#00B16A] focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-65"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#031E49] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#061224] focus:outline-none focus:ring-2 focus:ring-[#00B16A] focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-65"
         >
           {isSubmitting ? (
             <>
@@ -488,16 +470,6 @@ export function LoginForm() {
           )}
         </button>
       </form>
-
-      <p className="text-center text-xs text-slate-500">
-        New to NexCheck?{' '}
-        <Link
-          href="/signup"
-          className="font-semibold text-[#0B5ED7] transition hover:text-[#031E49]"
-        >
-          Create an Individual, Business, or Banking account
-        </Link>
-      </p>
     </div>
   )
 }
