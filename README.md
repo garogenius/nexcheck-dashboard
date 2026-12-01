@@ -14,6 +14,9 @@ Official frontend web portal for **NexCheck** (Nohhby Technologies Limited), bui
 - [x] **Feature 03 — Role-Based Dashboards & Command Centers**: Complete
   - Onboarding refinements: left-side vertical step progress sidebar on all onboarding flows and persistent file-upload image inputs (`ImageUploadField`) replacing URL text fields across onboarding, profile, and organization forms.
   - Four independent role-based dashboards with live database-backed analytics: Individual (`/dashboard/individual`), Business / Corporate (`/dashboard/business` with active business switcher & Sandbox/Live toggle), Banking / Enterprise (`/dashboard/enterprise` command center), and NexCheck Administration Command Center (`/admin`, `/admin/users` detail view, `/admin/organizations?filter=PENDING_REVIEW`, `/admin/monitoring`, `/admin/incidents`).
+- [x] **Feature 05 — API Key Management, Service Entitlements & Administrative Access Approval**: Complete
+  - Customer Developer Portal (`/developer`) for Business/Corporate and Banking/Enterprise accounts: honest 28-service catalogue across 6 categories, service access requests (strictly admin-gated with zero self-approval controls), approved entitlements view, scoped API key creation/editing/rotation/suspension/revocation with one-time secret reveal modal, and entitlement audit history.
+  - Super Administrator Service Access Control (`/admin/entitlements`) & API Key Oversight (`/admin/api-keys`): approval queue (Approve / Request Info / Reject with mandatory reason), direct service assignment, two-step Approve → Activate, immediate Suspend / Restore / Revoke, bulk entitlement controls, honest catalogue governance, and safe cross-organization API key directory.
 
 ## Environment Variables
 

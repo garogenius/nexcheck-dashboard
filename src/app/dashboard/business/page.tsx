@@ -58,6 +58,7 @@ const BUSINESS_NAV: DashboardNavItem[] = [
   { id: 'organization', label: 'Organization', icon: Building2 },
   { id: 'verification', label: 'Verification', icon: ShieldCheck },
   { id: 'api', label: 'API Overview', icon: Code2 },
+  { id: 'developer', label: 'Developer Portal', icon: CreditCard, href: '/developer' },
   { id: 'activity', label: 'Activity', icon: Activity },
   { id: 'team', label: 'Team', icon: Users },
   { id: 'notifications', label: 'Notifications', icon: Bell },

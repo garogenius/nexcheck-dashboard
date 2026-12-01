@@ -1,17 +1,28 @@
 import type {
+  AccessRequestStatus,
+  AccountType,
   ActiveSessionItem,
   AdminAuditLogsData,
+  AdminEntitlementsOverviewData,
   AdminMonitoringData,
+  AdminOrgEntitlementRecord,
   AdminOverviewData,
+  AdminServiceCatalogItem,
   AdminUserRow,
   ApiEnvironment,
+  ApiKeyEventItem,
+  ApiKeyStatus,
   ApiRequestLogItem,
   AuthSessionData,
   AuthorizedRepresentative,
   BusinessDashboardData,
   ComplianceDocumentType,
   DateRangeKey,
+  DeveloperCatalogueResponse,
+  DeveloperEntitlementsResponse,
+  DeveloperOrgContextSummary,
   EnterpriseDashboardData,
+  EntitlementAuditHistoryItem,
   IdentityVerificationCheckItem,
   IndividualDashboardData,
   IndividualProfileData,
@@ -29,7 +40,11 @@ import type {
   PlatformSettingItem,
   RegisterPayload,
   RolePermissionMatrixData,
+  SafeApiKeyItem,
   SelectAccountTypePayload,
+  ServiceAccessRequestItem,
+  ServiceAvailabilityStatus,
+  ServiceCategory,
   TwoFactorSetupData,
   UserPreferenceData,
   UserProfile,
@@ -1207,3 +1222,462 @@ export const dashboardsApi = {
     return res.data!
   },
 }
+
+// --- Feature 05: Customer Developer Portal & API Credentials API ---
+
+export const developerApi = {
+  async getCatalogue(organizationId?: string) {
+    const res = await rawRequest<DeveloperCatalogueResponse>('/developer/catalogue', {
+      method: 'GET',
+      ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
+    })
+    return res.data!
+  },
+
+  async getEntitlements(organizationId?: string) {
+    const res = await rawRequest<DeveloperEntitlementsResponse>('/developer/entitlements', {
+      method: 'GET',
+      ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
+    })
+    return res.data!
+  },
+
+  async listRequests(organizationId?: string) {
+    const res = await rawRequest<{
+      organization: DeveloperOrgContextSummary
+      requests: ServiceAccessRequestItem[]
+    }>('/developer/requests', {
+      method: 'GET',
+      ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
+    })
+    return res.data!
+  },
+
+  async submitAccessRequest(
+    payload: {
+      serviceCode: string
+      requestedScopes?: string[]
+      requestedEnvironments?: ApiEnvironment[]
+      businessJustification: string
+      expectedMonthlyVolume?: string
+      useCaseSummary?: string
+    },
+    organizationId?: string
+  ) {
+    const res = await rawRequest<{
+      accessRequest: ServiceAccessRequestItem
+    }>('/developer/requests', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
+    })
+    return res.data!
+  },
+
+  async listApiKeys(params?: {
+    organizationId?: string
+    environment?: ApiEnvironment
+    status?: ApiKeyStatus
+  }) {
+    const qs = new URLSearchParams()
+    if (params?.environment) qs.set('environment', params.environment)
+    if (params?.status) qs.set('status', params.status)
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    const res = await rawRequest<{
+      organization: DeveloperOrgContextSummary
+      apiKeys: SafeApiKeyItem[]
+    }>(`/developer/api-keys${suffix}`, {
+      method: 'GET',
+      ...(params?.organizationId ? { headers: { 'X-Organization-Id': params.organizationId } } : {}),
+    })
+    return res.data!
+  },
+
+  async getApiKeyDetail(apiKeyId: string, organizationId?: string) {
+    const res = await rawRequest<{
+      organization: DeveloperOrgContextSummary
+      apiKey: SafeApiKeyItem
+      events: ApiKeyEventItem[]
+    }>(`/developer/api-keys/${apiKeyId}`, {
+      method: 'GET',
+      ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
+    })
+    return res.data!
+  },
+
+  async createApiKey(
+    payload: {
+      name: string
+      description?: string
+      environment: ApiEnvironment
+      scopes: string[]
+      allowedIps?: string[]
+      expiresAt?: string | null
+    },
+    organizationId?: string
+  ) {
+    const res = await rawRequest<{
+      apiKey: SafeApiKeyItem
+      oneTimeSecret: string
+      warning: string
+    }>('/developer/api-keys', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
+    })
+    return res.data!
+  },
+
+  async updateApiKey(
+    apiKeyId: string,
+    payload: {
+      name?: string
+      description?: string | null
+      scopes?: string[]
+      allowedIps?: string[]
+      expiresAt?: string | null
+    },
+    organizationId?: string
+  ) {
+    const res = await rawRequest<{ apiKey: SafeApiKeyItem }>(`/developer/api-keys/${apiKeyId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+      ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
+    })
+    return res.data!
+  },
+
+  async rotateApiKey(apiKeyId: string, organizationId?: string) {
+    const res = await rawRequest<{
+      previousKeyId: string
+      apiKey: SafeApiKeyItem
+      oneTimeSecret: string
+      warning: string
+    }>(`/developer/api-keys/${apiKeyId}/rotate`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+      ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
+    })
+    return res.data!
+  },
+
+  async suspendApiKey(apiKeyId: string, reason?: string, organizationId?: string) {
+    const res = await rawRequest<{ apiKey: SafeApiKeyItem }>(
+      `/developer/api-keys/${apiKeyId}/suspend`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+        ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
+      }
+    )
+    return res.data!
+  },
+
+  async revokeApiKey(apiKeyId: string, reason?: string, organizationId?: string) {
+    const res = await rawRequest<{ apiKey: SafeApiKeyItem }>(
+      `/developer/api-keys/${apiKeyId}/revoke`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+        ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
+      }
+    )
+    return res.data!
+  },
+}
+
+// --- Feature 05: Super Administrator Service Access Control & API Key Oversight API ---
+
+export const adminEntitlementsApi = {
+  async getOverview() {
+    const res = await rawRequest<AdminEntitlementsOverviewData>('/admin/entitlements/overview', {
+      method: 'GET',
+    })
+    return res.data!
+  },
+
+  async listCatalogue(params?: {
+    category?: ServiceCategory
+    availabilityStatus?: ServiceAvailabilityStatus
+    search?: string
+  }) {
+    const qs = new URLSearchParams()
+    if (params?.category) qs.set('category', params.category)
+    if (params?.availabilityStatus) qs.set('availabilityStatus', params.availabilityStatus)
+    if (params?.search) qs.set('search', params.search)
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    const res = await rawRequest<{ services: AdminServiceCatalogItem[] }>(
+      `/admin/entitlements/catalogue${suffix}`,
+      { method: 'GET' }
+    )
+    return res.data!
+  },
+
+  async createService(payload: {
+    code: string
+    name: string
+    description: string
+    category: ServiceCategory
+    isImplemented?: boolean
+    availabilityStatus: ServiceAvailabilityStatus
+    eligibleAccountTypes: AccountType[]
+    availableScopes: string[]
+    supportedEnvironments: ApiEnvironment[]
+    requiresAdminApproval?: boolean
+    requiresKybApproved?: boolean
+    isRestricted?: boolean
+    defaultRateLimitPerMin?: number
+  }) {
+    const res = await rawRequest<{ service: AdminServiceCatalogItem }>(
+      '/admin/entitlements/catalogue',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    )
+    return res.data!
+  },
+
+  async updateService(
+    serviceId: string,
+    payload: {
+      name?: string
+      description?: string
+      availabilityStatus?: ServiceAvailabilityStatus
+      eligibleAccountTypes?: AccountType[]
+      availableScopes?: string[]
+      supportedEnvironments?: ApiEnvironment[]
+      requiresAdminApproval?: boolean
+      requiresKybApproved?: boolean
+      isRestricted?: boolean
+      defaultRateLimitPerMin?: number
+    }
+  ) {
+    const res = await rawRequest<{ service: AdminServiceCatalogItem }>(
+      `/admin/entitlements/catalogue/${serviceId}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      }
+    )
+    return res.data!
+  },
+
+  async listAccessRequests(params?: {
+    status?: AccessRequestStatus
+    category?: ServiceCategory
+    search?: string
+    page?: number
+    limit?: number
+  }) {
+    const qs = new URLSearchParams()
+    if (params?.status) qs.set('status', params.status)
+    if (params?.category) qs.set('category', params.category)
+    if (params?.search) qs.set('search', params.search)
+    if (params?.page) qs.set('page', String(params.page))
+    if (params?.limit) qs.set('limit', String(params.limit))
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    const res = await rawRequest<{
+      requests: ServiceAccessRequestItem[]
+      pagination: { page: number; limit: number; total: number; totalPages: number }
+    }>(`/admin/entitlements/requests${suffix}`, { method: 'GET' })
+    return res.data!
+  },
+
+  async approveRequest(
+    requestId: string,
+    payload: {
+      approvedScopes?: string[]
+      approvedEnvironments?: ApiEnvironment[]
+      rateLimitPerMin?: number | null
+      expiresAt?: string | null
+      adminNotes?: string
+      activateImmediately?: boolean
+    }
+  ) {
+    const res = await rawRequest<{ entitlement: AdminOrgEntitlementRecord }>(
+      `/admin/entitlements/requests/${requestId}/approve`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    )
+    return res.data!
+  },
+
+  async rejectRequest(requestId: string, payload: { reason: string; adminNotes?: string }) {
+    const res = await rawRequest<{ request: ServiceAccessRequestItem }>(
+      `/admin/entitlements/requests/${requestId}/reject`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    )
+    return res.data!
+  },
+
+  async requestMoreInfo(requestId: string, payload: { note: string }) {
+    const res = await rawRequest<{ request: ServiceAccessRequestItem }>(
+      `/admin/entitlements/requests/${requestId}/request-info`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    )
+    return res.data!
+  },
+
+  async getOrganizationEntitlements(organizationId: string) {
+    const res = await rawRequest<{
+      organization: {
+        id: string
+        legalName: string
+        tradingName: string | null
+        kind: string
+        status: string
+        verificationStatus: string
+        officialEmail: string
+        countryOfRegistration: string
+      }
+      entitlements: AdminOrgEntitlementRecord[]
+      requests: ServiceAccessRequestItem[]
+      apiKeys: SafeApiKeyItem[]
+      history: EntitlementAuditHistoryItem[]
+    }>(`/admin/entitlements/organizations/${organizationId}`, { method: 'GET' })
+    return res.data!
+  },
+
+  async assignEntitlement(payload: {
+    organizationId: string
+    serviceCode: string
+    approvedScopes?: string[]
+    approvedEnvironments?: ApiEnvironment[]
+    rateLimitPerMin?: number | null
+    expiresAt?: string | null
+    adminNotes?: string
+    activateImmediately?: boolean
+  }) {
+    const res = await rawRequest<{ entitlement: AdminOrgEntitlementRecord }>(
+      '/admin/entitlements/assign',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    )
+    return res.data!
+  },
+
+  async activateEntitlement(entitlementId: string, reason?: string) {
+    const res = await rawRequest<{ entitlement: AdminOrgEntitlementRecord }>(
+      `/admin/entitlements/${entitlementId}/activate`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      }
+    )
+    return res.data!
+  },
+
+  async suspendEntitlement(entitlementId: string, reason: string) {
+    const res = await rawRequest<{ entitlement: AdminOrgEntitlementRecord }>(
+      `/admin/entitlements/${entitlementId}/suspend`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      }
+    )
+    return res.data!
+  },
+
+  async restoreEntitlement(entitlementId: string, reason?: string) {
+    const res = await rawRequest<{ entitlement: AdminOrgEntitlementRecord }>(
+      `/admin/entitlements/${entitlementId}/restore`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      }
+    )
+    return res.data!
+  },
+
+  async revokeEntitlement(entitlementId: string, reason: string) {
+    const res = await rawRequest<{ entitlement: AdminOrgEntitlementRecord }>(
+      `/admin/entitlements/${entitlementId}/revoke`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      }
+    )
+    return res.data!
+  },
+
+  async bulkManageEntitlements(payload: {
+    organizationId: string
+    serviceCodes: string[]
+    action: 'ASSIGN_ACTIVE' | 'SUSPEND' | 'REVOKE'
+    approvedEnvironments?: ApiEnvironment[]
+    reason: string
+  }) {
+    const res = await rawRequest<{
+      results: Array<{ serviceCode: string; ok: boolean; status?: string; error?: string }>
+    }>('/admin/entitlements/bulk', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+    return res.data!
+  },
+
+  async listAllApiKeys(params?: {
+    search?: string
+    organizationId?: string
+    environment?: ApiEnvironment
+    status?: ApiKeyStatus
+    page?: number
+    limit?: number
+  }) {
+    const qs = new URLSearchParams()
+    if (params?.search) qs.set('search', params.search)
+    if (params?.organizationId) qs.set('organizationId', params.organizationId)
+    if (params?.environment) qs.set('environment', params.environment)
+    if (params?.status) qs.set('status', params.status)
+    if (params?.page) qs.set('page', String(params.page))
+    if (params?.limit) qs.set('limit', String(params.limit))
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    const res = await rawRequest<{
+      apiKeys: SafeApiKeyItem[]
+      pagination: { page: number; limit: number; total: number; totalPages: number }
+    }>(`/admin/api-keys${suffix}`, { method: 'GET' })
+    return res.data!
+  },
+
+  async getApiKeyEvents(apiKeyId: string) {
+    const res = await rawRequest<{
+      apiKey: SafeApiKeyItem
+      events: ApiKeyEventItem[]
+    }>(`/admin/api-keys/${apiKeyId}/events`, { method: 'GET' })
+    return res.data!
+  },
+
+  async suspendApiKey(apiKeyId: string, reason: string) {
+    const res = await rawRequest<{ apiKey: SafeApiKeyItem }>(
+      `/admin/api-keys/${apiKeyId}/suspend`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      }
+    )
+    return res.data!
+  },
+
+  async revokeApiKey(apiKeyId: string, reason: string) {
+    const res = await rawRequest<{ apiKey: SafeApiKeyItem }>(
+      `/admin/api-keys/${apiKeyId}/revoke`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      }
+    )
+    return res.data!
+  },
+}
+

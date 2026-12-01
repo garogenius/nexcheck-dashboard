@@ -52,6 +52,7 @@ const ENTERPRISE_NAV: DashboardNavItem[] = [
   { id: 'security', label: 'Transaction Security', icon: ShieldAlert },
   { id: 'banking', label: 'Banking Intelligence', icon: Landmark },
   { id: 'api', label: 'API Overview', icon: Code2 },
+  { id: 'developer', label: 'Developer Portal', icon: Code2, href: '/developer' },
   { id: 'compliance', label: 'Security & Compliance', icon: ShieldCheck },
   { id: 'team', label: 'Team Management', icon: Users },
   { id: 'audit', label: 'Audit Activity', icon: FileSearch },

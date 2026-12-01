@@ -151,7 +151,7 @@ describe('Feature 03 — Role-Based Dashboards, Left-Side Onboarding Menu & File
       </AdminShell>
     )
 
-    expect(ADMIN_NAV).toHaveLength(10)
+    expect(ADMIN_NAV).toHaveLength(12)
     for (const item of ADMIN_NAV) {
       expect(screen.getAllByText(item.label).length).toBeGreaterThanOrEqual(1)
     }

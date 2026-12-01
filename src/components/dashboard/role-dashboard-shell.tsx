@@ -20,6 +20,7 @@ export interface DashboardNavItem {
   id: string
   label: string
   icon: LucideIcon
+  href?: string
   hasChevron?: boolean
 }
 
@@ -101,6 +102,7 @@ export function RoleDashboardShell({
     id: item.id,
     label: item.label,
     icon: item.icon,
+    href: item.href,
     hasChevron: item.hasChevron,
   }))
 
@@ -121,10 +123,10 @@ export function RoleDashboardShell({
           icon: ShieldCheck,
         }
       : {
-          title: 'Upgrade to Enterprise',
-          description: 'Unlock higher API limits, multi-entity KYB & priority SLA.',
-          ctaLabel: 'Manage Organizations',
-          ctaHref: '/organizations',
+          title: 'Developer Portal & Keys',
+          description: 'Manage scoped API credentials and request restricted service access.',
+          ctaLabel: 'Open Developer Portal',
+          ctaHref: '/developer',
           icon: Rocket,
         }
 

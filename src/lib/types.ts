@@ -667,3 +667,299 @@ export interface IdentityVerificationCheckItem {
   createdAt: string
 }
 
+// --- Feature 05: API Key Management, Service Catalogue, Entitlements & Admin Access Approval ---
+
+export type ServiceCategory =
+  | 'IDENTITY_VERIFICATION'
+  | 'BANKING_INTELLIGENCE'
+  | 'TRANSACTION_SECURITY'
+  | 'THREAT_INTELLIGENCE'
+  | 'BILL_PAYMENTS'
+  | 'VAPT_SECURITY'
+
+export type ServiceAvailabilityStatus =
+  | 'AVAILABLE'
+  | 'COMING_SOON'
+  | 'UNDER_DEVELOPMENT'
+  | 'TEMPORARILY_UNAVAILABLE'
+  | 'DISABLED'
+
+export type EntitlementStatus =
+  | 'NOT_REQUESTED'
+  | 'PENDING_APPROVAL'
+  | 'APPROVED'
+  | 'ACTIVE'
+  | 'SUSPENDED'
+  | 'REVOKED'
+  | 'REJECTED'
+
+export type AccessRequestStatus =
+  | 'PENDING_REVIEW'
+  | 'INFO_REQUESTED'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'WITHDRAWN'
+
+export type ApiKeyStatus = 'ACTIVE' | 'SUSPENDED' | 'REVOKED' | 'EXPIRED'
+
+export interface DeveloperOrgContextSummary {
+  organizationId: string
+  organizationKind: OrganizationKind
+  organizationName: string
+  organizationStatus: string
+  verificationStatus: string
+  membershipRole: OrganizationRole
+}
+
+export interface DeveloperCatalogueServiceItem {
+  id: string
+  code: string
+  name: string
+  description: string
+  category: ServiceCategory
+  isImplemented: boolean
+  availabilityStatus: ServiceAvailabilityStatus
+  eligibleAccountTypes: AccountType[]
+  availableScopes: string[]
+  supportedEnvironments: ApiEnvironment[]
+  requiresAdminApproval: boolean
+  requiresKybApproved: boolean
+  isRestricted: boolean
+  defaultRateLimitPerMin: number
+  documentationSlug: string | null
+  isEligibleForOrganization: boolean
+  canRequest: boolean
+  entitlement: {
+    id: string | null
+    status: EntitlementStatus
+    approvedScopes: string[]
+    approvedEnvironments: ApiEnvironment[]
+    rateLimitPerMin: number | null
+    approvedAt: string | null
+    activatedAt: string | null
+    suspendedAt: string | null
+    revokedAt: string | null
+    expiresAt: string | null
+    statusReason: string | null
+    adminNotes: string | null
+  }
+  latestRequest: {
+    id: string
+    status: AccessRequestStatus
+    requestedScopes: string[]
+    requestedEnvironments: ApiEnvironment[]
+    businessJustification: string
+    reviewNotes: string | null
+    rejectionReason: string | null
+    infoRequestedNote: string | null
+    createdAt: string
+    reviewedAt: string | null
+  } | null
+}
+
+export interface DeveloperCatalogueResponse {
+  organization: DeveloperOrgContextSummary
+  summary: {
+    totalServices: number
+    availableServices: number
+    activeEntitlements: number
+    pendingRequests: number
+  }
+  services: DeveloperCatalogueServiceItem[]
+}
+
+export interface OrganizationEntitlementItem {
+  id: string
+  serviceId: string
+  serviceCode: string
+  serviceName: string
+  category: ServiceCategory
+  isImplemented: boolean
+  availabilityStatus: ServiceAvailabilityStatus
+  status: EntitlementStatus
+  approvedScopes: string[]
+  approvedEnvironments: ApiEnvironment[]
+  rateLimitPerMin: number
+  approvedAt: string | null
+  activatedAt: string | null
+  suspendedAt: string | null
+  revokedAt: string | null
+  expiresAt: string | null
+  statusReason: string | null
+  adminNotes: string | null
+  updatedAt: string
+}
+
+export interface EntitlementAuditHistoryItem {
+  id: string
+  organizationId: string
+  entitlementId: string | null
+  serviceCode: string
+  action: string
+  previousStatus: string | null
+  nextStatus: string | null
+  actorUserId: string
+  actorEmail: string
+  actorRole: UserRole
+  reason: string | null
+  metadata: Record<string, unknown> | null
+  createdAt: string
+  organization?: { id: string; legalName: string; tradingName: string | null }
+}
+
+export interface DeveloperEntitlementsResponse {
+  organization: DeveloperOrgContextSummary
+  allowedScopesByEnvironment: Record<ApiEnvironment, string[]>
+  approvedEnvironments: ApiEnvironment[]
+  entitlements: OrganizationEntitlementItem[]
+  history: EntitlementAuditHistoryItem[]
+}
+
+export interface ServiceAccessRequestItem {
+  id: string
+  organizationId: string
+  serviceId: string
+  requestedScopes: string[]
+  requestedEnvironments: ApiEnvironment[]
+  businessJustification: string
+  expectedMonthlyVolume: string | null
+  useCaseSummary: string | null
+  status: AccessRequestStatus
+  reviewNotes: string | null
+  rejectionReason: string | null
+  infoRequestedNote: string | null
+  createdAt: string
+  reviewedAt: string | null
+  organization?: {
+    id: string
+    legalName: string
+    tradingName: string | null
+    kind: OrganizationKind
+    status?: string
+    verificationStatus?: string
+  }
+  service: {
+    id: string
+    code: string
+    name: string
+    category: ServiceCategory
+    availabilityStatus: ServiceAvailabilityStatus
+    isImplemented: boolean
+    availableScopes?: string[]
+    supportedEnvironments?: ApiEnvironment[]
+  }
+  requestedBy?: { id: string; fullName: string; email: string } | null
+  reviewedBy?: { id: string; fullName: string; email: string } | null
+}
+
+export interface SafeApiKeyItem {
+  id: string
+  organizationId: string
+  keyId: string
+  name: string
+  description: string | null
+  environment: ApiEnvironment
+  keyPrefix: string
+  keyLast4: string
+  maskedKey: string
+  scopes: string[]
+  allowedIps: string[]
+  status: ApiKeyStatus
+  statusReason: string | null
+  expiresAt: string | null
+  lastUsedAt: string | null
+  lastUsedIp: string | null
+  usageCount: number
+  rotatedFromKeyId: string | null
+  createdBy: { id: string; fullName: string; email: string } | null
+  suspendedAt: string | null
+  revokedAt: string | null
+  createdAt: string
+  updatedAt: string
+  organization?: {
+    id: string
+    legalName: string
+    tradingName: string | null
+    kind: OrganizationKind
+    status?: string
+  }
+}
+
+export interface ApiKeyEventItem {
+  id: string
+  apiKeyId: string
+  organizationId: string
+  eventType: string
+  actorUserId: string | null
+  actorEmail: string | null
+  actorRole: string | null
+  ipAddress: string | null
+  reason: string | null
+  metadata: Record<string, unknown> | null
+  createdAt: string
+}
+
+export interface AdminEntitlementsOverviewData {
+  metrics: {
+    totalServices: number
+    availableServices: number
+    roadmapServices: number
+    pendingRequests: number
+    infoRequestedCount: number
+    activeEntitlements: number
+    suspendedEntitlements: number
+    revokedEntitlements: number
+    activeApiKeys: number
+    suspendedApiKeys: number
+    revokedApiKeys: number
+  }
+  pendingQueuePreview: ServiceAccessRequestItem[]
+  recentHistory: EntitlementAuditHistoryItem[]
+}
+
+export interface AdminServiceCatalogItem {
+  id: string
+  code: string
+  name: string
+  description: string
+  category: ServiceCategory
+  isImplemented: boolean
+  availabilityStatus: ServiceAvailabilityStatus
+  eligibleAccountTypes: AccountType[]
+  availableScopes: string[]
+  supportedEnvironments: ApiEnvironment[]
+  requiresAdminApproval: boolean
+  requiresKybApproved: boolean
+  isRestricted: boolean
+  defaultRateLimitPerMin: number
+  documentationSlug: string | null
+  _count?: {
+    entitlements: number
+    accessRequests: number
+  }
+}
+
+export interface AdminOrgEntitlementRecord {
+  id: string
+  organizationId: string
+  serviceId: string
+  status: EntitlementStatus
+  approvedScopes: string[]
+  approvedEnvironments: ApiEnvironment[]
+  rateLimitPerMin: number | null
+  approvedAt: string | null
+  activatedAt: string | null
+  suspendedAt: string | null
+  revokedAt: string | null
+  expiresAt: string | null
+  adminNotes: string | null
+  statusReason: string | null
+  updatedAt: string
+  service: AdminServiceCatalogItem
+  approvedBy?: { id: string; fullName: string; email: string } | null
+  activatedBy?: { id: string; fullName: string; email: string } | null
+  suspendedBy?: { id: string; fullName: string; email: string } | null
+  revokedBy?: { id: string; fullName: string; email: string } | null
+}
+
+

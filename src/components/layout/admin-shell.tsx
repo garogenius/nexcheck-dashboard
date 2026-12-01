@@ -8,6 +8,7 @@ import {
   Building2,
   ClipboardCheck,
   FileSearch,
+  Key,
   KeyRound,
   LayoutDashboard,
   Loader2,
@@ -40,6 +41,18 @@ export const ADMIN_NAV = [
     label: 'Verification Review',
     icon: ClipboardCheck,
     permission: 'admin:orgs:review',
+  },
+  {
+    href: '/admin/entitlements',
+    label: 'Service Access',
+    icon: ShieldCheck,
+    permission: 'admin:entitlements:read',
+  },
+  {
+    href: '/admin/api-keys',
+    label: 'API Keys',
+    icon: Key,
+    permission: 'admin:api_keys:read',
   },
   {
     href: '/admin/administrators',
