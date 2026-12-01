@@ -6,6 +6,8 @@
   --nex-royal: #0b5ed7;
   --nex-midnight: #061224;
   --nex-slate: #f8fafc;
+  --font-jakarta: 'Plus Jakarta Sans';
+  --font-inter: 'Inter';
 }
 
 @theme inline {
