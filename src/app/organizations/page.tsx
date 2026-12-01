@@ -21,6 +21,7 @@ import { CustomerShell } from '@/components/layout/customer-shell'
 import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { useAuth } from '@/context/auth-context'
 import { ApiClientError, organizationsApi } from '@/lib/api'
+import { BUSINESS_INDUSTRIES } from '@/lib/industries'
 import type {
   OrganizationMemberData,
   OrganizationProfileData,
@@ -386,7 +387,14 @@ function OrganizationsContent() {
             <input type="text" required placeholder="Business Legal Name *" value={createLegalName} onChange={(e) => setCreateLegalName(e.target.value)} className="nex-input px-3 py-2" />
             <input type="text" placeholder="Trading Name" value={createTradingName} onChange={(e) => setCreateTradingName(e.target.value)} className="nex-input px-3 py-2" />
             <input type="text" required placeholder="Business Type *" value={createBusinessType} onChange={(e) => setCreateBusinessType(e.target.value)} className="nex-input px-3 py-2" />
-            <input type="text" required placeholder="Industry *" value={createIndustry} onChange={(e) => setCreateIndustry(e.target.value)} className="nex-input px-3 py-2" />
+            <select required aria-label="Industry" value={createIndustry} onChange={(e) => setCreateIndustry(e.target.value)} className="nex-input bg-white px-3 py-2">
+              <option value="">Industry *</option>
+              {BUSINESS_INDUSTRIES.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
             <input type="text" required placeholder="Country *" value={createCountry} onChange={(e) => setCreateCountry(e.target.value)} className="nex-input px-3 py-2" />
             <input type="text" required placeholder="Registration Number (RC/BN) *" value={createRegNumber} onChange={(e) => setCreateRegNumber(e.target.value)} className="nex-input px-3 py-2" />
             <input type="email" required placeholder="Business Email *" value={createEmail} onChange={(e) => setCreateEmail(e.target.value)} className="nex-input px-3 py-2" />
@@ -583,13 +591,23 @@ function OrganizationsContent() {
                       <label className="mb-1 block text-xs font-semibold text-[#061224]">
                         Industry
                       </label>
-                      <input
-                        type="text"
+                      <select
                         value={editIndustry}
                         onChange={(e) => setEditIndustry(e.target.value)}
                         disabled={!canEditSelected}
-                        className="nex-input px-3 py-2 disabled:bg-slate-50"
-                      />
+                        className="nex-input bg-white px-3 py-2 disabled:bg-slate-50"
+                      >
+                        <option value="">Select industry</option>
+                        {editIndustry &&
+                          !(BUSINESS_INDUSTRIES as readonly string[]).includes(editIndustry) && (
+                            <option value={editIndustry}>{editIndustry}</option>
+                          )}
+                        {BUSINESS_INDUSTRIES.map((item) => (
+                          <option key={item} value={item}>
+                            {item}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                     <div>
                       <label className="mb-1 block text-xs font-semibold text-[#061224]">

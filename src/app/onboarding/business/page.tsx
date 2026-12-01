@@ -17,6 +17,7 @@ import { OnboardingShell } from '@/components/onboarding/onboarding-shell'
 import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { useAuth } from '@/context/auth-context'
 import { ApiClientError, onboardingApi, organizationsApi } from '@/lib/api'
+import { BUSINESS_INDUSTRIES } from '@/lib/industries'
 
 const STEPS = [
   { number: 1, label: 'Welcome' },
@@ -149,7 +150,7 @@ export default function BusinessOnboardingPage() {
     if (current === 2) {
       if (legalName.trim().length < 2) return 'Enter your registered business name.'
       if (businessType.trim().length < 2) return 'Select or enter your business type.'
-      if (industry.trim().length < 2) return 'Enter your business industry.'
+      if (industry.trim().length < 2) return 'Select your business industry.'
       if (countryOfRegistration.trim().length < 2) return 'Enter country of registration.'
       if (registrationNumber.trim().length < 2) return 'Enter your business registration number (e.g. RC/BN).'
     }
@@ -380,14 +381,23 @@ export default function BusinessOnboardingPage() {
               <label htmlFor="biz-industry" className="mb-1 block text-xs font-semibold text-[#061224]">
                 Industry <span className="text-red-500">*</span>
               </label>
-              <input
+              <select
                 id="biz-industry"
-                type="text"
                 value={industry}
                 onChange={(e) => setIndustry(e.target.value)}
-                placeholder="e.g. Financial Technology"
-                className="nex-input px-3 py-2"
-              />
+                className="nex-input bg-white px-3 py-2"
+              >
+                <option value="">Select your industry</option>
+                {industry &&
+                  !(BUSINESS_INDUSTRIES as readonly string[]).includes(industry) && (
+                    <option value={industry}>{industry}</option>
+                  )}
+                {BUSINESS_INDUSTRIES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label htmlFor="biz-country" className="mb-1 block text-xs font-semibold text-[#061224]">
