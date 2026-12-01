@@ -2,9 +2,10 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react'
+import { ArrowRight, Loader2 } from 'lucide-react'
 import { MetricCard } from '@/components/dashboard/dashboard-charts'
 import { AdminShell } from '@/components/layout/admin-shell'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, adminApi } from '@/lib/api'
 import type { AdminOverviewData } from '@/lib/types'
 
@@ -16,9 +17,9 @@ function formatUptime(seconds?: number): string {
 }
 
 export default function AdminOverviewPage() {
+  const toast = useToast()
   const [data, setData] = useState<AdminOverviewData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -29,7 +30,7 @@ export default function AdminOverviewPage() {
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(
+          toast.error(
             err instanceof ApiClientError ? err.message : 'Unable to load administration overview.'
           )
         }
@@ -40,7 +41,7 @@ export default function AdminOverviewPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [toast])
 
   return (
     <AdminShell
@@ -52,14 +53,6 @@ export default function AdminOverviewPage() {
         <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-6 text-xs text-slate-600">
           <Loader2 className="h-4 w-4 animate-spin text-[#00B16A]" />
           Loading live platform metrics...
-        </div>
-      ) : error ? (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-        >
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{error}</span>
         </div>
       ) : data ? (
         <div className="space-y-5">

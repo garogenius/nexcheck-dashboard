@@ -1,34 +1,33 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { AdminShell } from '@/components/layout/admin-shell'
 import { useAuth } from '@/context/auth-context'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, adminApi } from '@/lib/api'
 import type { PlatformSettingItem } from '@/lib/types'
 
 export default function AdminSettingsPage() {
   const { permissions } = useAuth()
+  const toast = useToast()
   const [settings, setSettings] = useState<PlatformSettingItem[]>([])
   const [loading, setLoading] = useState(true)
   const [busyKey, setBusyKey] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
 
   const canManage = permissions.includes('admin:settings:manage')
 
   const loadSettings = useCallback(async () => {
     setLoading(true)
-    setError(null)
     try {
       const list = await adminApi.getSettings()
       setSettings(list)
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to load platform settings.')
+      toast.error(err instanceof ApiClientError ? err.message : 'Unable to load platform settings.')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [toast])
 
   useEffect(() => {
     void loadSettings()
@@ -37,17 +36,15 @@ export default function AdminSettingsPage() {
   async function handleToggleBoolean(item: PlatformSettingItem) {
     if (typeof item.value !== 'boolean') return
     setBusyKey(item.key)
-    setError(null)
-    setNotice(null)
     try {
       await adminApi.updateSetting({
         key: item.key,
         value: !item.value,
       })
       await loadSettings()
-      setNotice(`Updated setting "${item.key}".`)
+      toast.success(`Updated setting "${item.key}".`)
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to update setting.')
+      toast.error(err instanceof ApiClientError ? err.message : 'Unable to update setting.')
     } finally {
       setBusyKey(null)
     }
@@ -59,20 +56,6 @@ export default function AdminSettingsPage() {
       subtitle="Core onboarding, security, and organization governance policies stored in PostgreSQL."
       requiredPermission="admin:settings:read"
     >
-      {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {notice && (
-        <div className="flex items-start gap-2 rounded-lg border border-[#00B16A]/30 bg-[#00B16A]/10 px-3 py-2 text-xs font-medium text-[#031E49]">
-          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00B16A]" />
-          <span>{notice}</span>
-        </div>
-      )}
-
       <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
         {loading ? (
           <div className="flex items-center gap-2 p-6 text-xs text-slate-500">

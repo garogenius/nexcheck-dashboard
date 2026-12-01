@@ -2,14 +2,16 @@
 
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { Suspense, useEffect, useState, type FormEvent } from 'react'
-import { AlertCircle, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react'
+import { Suspense, useCallback, useEffect, useState, type FormEvent } from 'react'
+import { CheckCircle2, Loader2, ShieldCheck } from 'lucide-react'
 import { AuthSplitShell } from '@/components/auth/auth-split-shell'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, authApi } from '@/lib/api'
 import type { UserProfile } from '@/lib/types'
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams()
+  const toast = useToast()
   const queryToken = searchParams.get('token') ?? ''
 
   const [manualToken, setManualToken] = useState('')
@@ -17,35 +19,37 @@ function VerifyEmailContent() {
     queryToken ? 'verifying' : 'idle'
   )
   const [verifiedUser, setVerifiedUser] = useState<UserProfile | null>(null)
-  const [error, setError] = useState<string | null>(null)
 
-  async function runVerification(token: string) {
-    setStatus('verifying')
-    setError(null)
-    try {
-      const res = await authApi.verifyEmail(token)
-      setVerifiedUser(res.user)
-      setStatus('verified')
-    } catch (err) {
-      setStatus('error')
-      setError(
-        err instanceof ApiClientError
-          ? err.message
-          : 'Verification failed. Your link may have expired.'
-      )
-    }
-  }
+  const runVerification = useCallback(
+    async (token: string) => {
+      setStatus('verifying')
+      try {
+        const res = await authApi.verifyEmail(token)
+        setVerifiedUser(res.user)
+        setStatus('verified')
+        toast.success('Email address verified successfully.')
+      } catch (err) {
+        setStatus('error')
+        toast.error(
+          err instanceof ApiClientError
+            ? err.message
+            : 'Verification failed. Your link may have expired.'
+        )
+      }
+    },
+    [toast]
+  )
 
   useEffect(() => {
     if (queryToken) {
       void runVerification(queryToken)
     }
-  }, [queryToken])
+  }, [queryToken, runVerification])
 
   function handleManualSubmit(event: FormEvent) {
     event.preventDefault()
     if (!manualToken.trim()) {
-      setError('Paste your verification token.')
+      toast.error('Paste your verification token.')
       return
     }
     void runVerification(manualToken.trim())
@@ -103,16 +107,6 @@ function VerifyEmailContent() {
               Open the verification link from your inbox or paste your verification token below.
             </p>
           </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
 
           <form onSubmit={handleManualSubmit} className="space-y-3">
             <input

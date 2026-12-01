@@ -1,9 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { AlertCircle, CheckCircle2, Loader2, UserPlus } from 'lucide-react'
+import { Loader2, UserPlus } from 'lucide-react'
 import { AdminShell } from '@/components/layout/admin-shell'
 import { useAuth } from '@/context/auth-context'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, adminApi } from '@/lib/api'
 import type { InternalAdminRole, UserProfile } from '@/lib/types'
 
@@ -18,11 +19,10 @@ const ADMIN_ROLES: InternalAdminRole[] = [
 
 export default function AdminAdministratorsPage() {
   const { user: currentAdmin, permissions } = useAuth()
+  const toast = useToast()
   const [admins, setAdmins] = useState<Array<UserProfile & { lastLoginAt: string | null }>>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
 
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -35,16 +35,15 @@ export default function AdminAdministratorsPage() {
 
   const loadAdmins = useCallback(async () => {
     setLoading(true)
-    setError(null)
     try {
       const list = await adminApi.listAdministrators()
       setAdmins(list)
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to load administrators.')
+      toast.error(err instanceof ApiClientError ? err.message : 'Unable to load administrators.')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [toast])
 
   useEffect(() => {
     void loadAdmins()
@@ -54,8 +53,6 @@ export default function AdminAdministratorsPage() {
     e.preventDefault()
     if (busy) return
     setBusy(true)
-    setError(null)
-    setNotice(null)
     try {
       await adminApi.provisionAdministrator({
         fullName: fullName.trim(),
@@ -69,9 +66,9 @@ export default function AdminAdministratorsPage() {
       setPhoneNumber('')
       setPassword('')
       await loadAdmins()
-      setNotice('Internal administrator provisioned. Mandatory MFA enrollment applies on first sign-in.')
+      toast.success('Internal administrator provisioned. Mandatory MFA enrollment applies on first sign-in.')
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to provision administrator.')
+      toast.error(err instanceof ApiClientError ? err.message : 'Unable to provision administrator.')
     } finally {
       setBusy(false)
     }
@@ -79,17 +76,15 @@ export default function AdminAdministratorsPage() {
 
   async function handleUpdateRole(adminId: string, nextRole: InternalAdminRole) {
     setBusy(true)
-    setError(null)
-    setNotice(null)
     try {
       await adminApi.updateAdministratorRole(adminId, {
         role: nextRole,
         reason: 'Role updated by Super Administrator.',
       })
       await loadAdmins()
-      setNotice('Administrator role updated.')
+      toast.success('Administrator role updated.')
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to update administrator role.')
+      toast.error(err instanceof ApiClientError ? err.message : 'Unable to update administrator role.')
     } finally {
       setBusy(false)
     }
@@ -101,20 +96,6 @@ export default function AdminAdministratorsPage() {
       subtitle="Internal Nohby Technologies staff accounts with mandatory MFA and least-privilege role separation."
       requiredPermission="admin:admins:read"
     >
-      {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {notice && (
-        <div className="flex items-start gap-2 rounded-lg border border-[#00B16A]/30 bg-[#00B16A]/10 px-3 py-2 text-xs font-medium text-[#031E49]">
-          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00B16A]" />
-          <span>{notice}</span>
-        </div>
-      )}
-
       {canManageAdmins && (
         <form
           onSubmit={handleProvision}

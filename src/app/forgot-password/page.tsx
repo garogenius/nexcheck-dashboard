@@ -2,14 +2,15 @@
 
 import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
-import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Mail } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Loader2, Mail } from 'lucide-react'
 import { AuthSplitShell } from '@/components/auth/auth-split-shell'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, authApi } from '@/lib/api'
 import { validateEmail } from '@/lib/validation'
 
 export default function ForgotPasswordPage() {
+  const toast = useToast()
   const [email, setEmail] = useState('')
-  const [error, setError] = useState<string | null>(null)
   const [submittedMessage, setSubmittedMessage] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -19,17 +20,17 @@ export default function ForgotPasswordPage() {
 
     const emailErr = validateEmail(email)
     if (emailErr) {
-      setError(emailErr)
+      toast.error(emailErr)
       return
     }
 
-    setError(null)
     setIsSubmitting(true)
     try {
       const res = await authApi.forgotPassword(email.trim().toLowerCase())
       setSubmittedMessage(res.message)
+      toast.success(res.message)
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof ApiClientError
           ? err.message
           : 'Unable to submit password recovery request.'
@@ -57,8 +58,8 @@ export default function ForgotPasswordPage() {
 
         {submittedMessage ? (
           <div className="space-y-3.5">
-            <div className="flex items-start gap-2 rounded-lg border border-[#00B16A]/30 bg-[#00B16A]/10 p-3 text-xs font-medium text-[#031E49]">
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00B16A]" />
+            <div className="flex items-start gap-2 text-xs text-slate-600">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00B16A]" />
               <span>{submittedMessage}</span>
             </div>
             <Link
@@ -70,15 +71,6 @@ export default function ForgotPasswordPage() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-3">
-            {error && (
-              <div
-                role="alert"
-                className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-              >
-                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
 
             <div>
               <label htmlFor="forgot-email" className="mb-1 block text-xs font-semibold text-[#061224]">

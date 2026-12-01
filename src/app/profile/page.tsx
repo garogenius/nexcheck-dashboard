@@ -5,16 +5,32 @@ import { AlertCircle, CheckCircle2, Loader2, Save, ShieldCheck, User } from 'luc
 import { CustomerShell } from '@/components/layout/customer-shell'
 import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { useAuth } from '@/context/auth-context'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, profileApi } from '@/lib/api'
 import type { IndividualProfileData } from '@/lib/types'
 
 export default function IndividualProfilePage() {
   const { user, restoreSession } = useAuth()
+  const toast = useToast()
   const [profile, setProfile] = useState<IndividualProfileData | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error)
+      setError(null)
+    }
+  }, [error, toast])
+
+  useEffect(() => {
+    if (success) {
+      toast.success(success)
+      setSuccess(null)
+    }
+  }, [success, toast])
 
   const [fullName, setFullName] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
@@ -138,23 +154,6 @@ export default function IndividualProfilePage() {
               <div className="mt-0.5 text-[11px] text-slate-500">{user?.email}</div>
             </div>
           </section>
-
-          {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-            >
-              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {success && (
-            <div className="flex items-start gap-2 rounded-lg border border-[#00B16A]/30 bg-[#00B16A]/10 px-3 py-2 text-xs font-medium text-[#031E49]">
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00B16A]" />
-              <span>{success}</span>
-            </div>
-          )}
 
           <form
             onSubmit={handleSave}

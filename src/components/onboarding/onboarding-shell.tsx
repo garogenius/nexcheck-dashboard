@@ -126,12 +126,6 @@ export function OnboardingShell({
 
           {/* Right-Side Form Card */}
           <div className="min-w-0 flex-1 space-y-4">
-            {savedNotice && (
-              <div className="rounded-lg border border-[#00B16A]/30 bg-[#00B16A]/10 px-3 py-2 text-xs font-medium text-[#031E49]">
-                {savedNotice}
-              </div>
-            )}
-
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6">
               {children}
             </div>

@@ -20,6 +20,7 @@ import {
 import { CustomerShell } from '@/components/layout/customer-shell'
 import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { useAuth } from '@/context/auth-context'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, organizationsApi } from '@/lib/api'
 import { BUSINESS_INDUSTRIES } from '@/lib/industries'
 import type {
@@ -31,6 +32,7 @@ import type {
 function OrganizationsContent() {
   const searchParams = useSearchParams()
   const { user, restoreSession } = useAuth()
+  const toast = useToast()
 
   const [organizations, setOrganizations] = useState<OrganizationProfileData[]>([])
   const [activeOrgId, setActiveOrgId] = useState<string | null>(null)
@@ -43,6 +45,20 @@ function OrganizationsContent() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error)
+      setError(null)
+    }
+  }, [error, toast])
+
+  useEffect(() => {
+    if (notice) {
+      toast.success(notice)
+      setNotice(null)
+    }
+  }, [notice, toast])
 
   // Members state for selected org
   const [members, setMembers] = useState<OrganizationMemberData[]>([])
@@ -337,23 +353,6 @@ function OrganizationsContent() {
       subtitle="Manage all business and institutional profiles under your single NexCheck account with isolated roles and independent verification statuses."
       onActiveOrganizationChange={(orgId) => void loadOrganizations(orgId)}
     >
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-        >
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {notice && (
-        <div className="flex items-start gap-2 rounded-lg border border-[#00B16A]/30 bg-[#00B16A]/10 px-3 py-2 text-xs font-medium text-[#031E49]">
-          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00B16A]" />
-          <span>{notice}</span>
-        </div>
-      )}
-
       {/* Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-xs text-slate-600">

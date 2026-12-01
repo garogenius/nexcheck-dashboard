@@ -15,6 +15,7 @@ import {
   User,
 } from 'lucide-react'
 import { useAuth } from '@/context/auth-context'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, authApi } from '@/lib/api'
 import { assetUrl } from '@/lib/assets'
 import type {
@@ -53,11 +54,19 @@ const ACCOUNT_OPTIONS: Array<{
 export default function OnboardingAccountTypePage() {
   const router = useRouter()
   const { user, isLoading, completeSession, logout } = useAuth()
+  const toast = useToast()
 
   const [accountType, setAccountType] = useState<AccountType>('BUSINESS_CORPORATE')
   const [organizationName, setOrganizationName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error)
+      setError(null)
+    }
+  }, [error, toast])
 
   // Mandatory Banking/Enterprise 2FA setup triggered right after selecting BANKING_ENTERPRISE
   const [twoFactorChallenge, setTwoFactorChallenge] = useState<TwoFactorChallengeData | null>(null)
@@ -247,15 +256,7 @@ export default function OnboardingAccountTypePage() {
                 </p>
               </div>
 
-              {error && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-                >
-                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  <span>{error}</span>
-                </div>
-              )}
+
 
               <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-[#F8FAFC] p-2.5">
                 <img
@@ -328,15 +329,7 @@ export default function OnboardingAccountTypePage() {
                 </p>
               </div>
 
-              {error && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-                >
-                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  <span>{error}</span>
-                </div>
-              )}
+
 
               <div className="space-y-2" role="radiogroup" aria-label="Account Type">
                 {ACCOUNT_OPTIONS.map(({ value, title, description, icon: Icon }) => {

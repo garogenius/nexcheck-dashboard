@@ -15,6 +15,7 @@ import {
 import { OnboardingShell } from '@/components/onboarding/onboarding-shell'
 import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { useAuth } from '@/context/auth-context'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, onboardingApi, profileApi } from '@/lib/api'
 
 const STEPS = [
@@ -28,6 +29,7 @@ const STEPS = [
 export default function IndividualOnboardingPage() {
   const router = useRouter()
   const { user, isLoading, restoreSession } = useAuth()
+  const toast = useToast()
 
   const [step, setStep] = useState(1)
   const [completedSteps, setCompletedSteps] = useState<number[]>([])
@@ -35,6 +37,20 @@ export default function IndividualOnboardingPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [savedNotice, setSavedNotice] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error)
+      setError(null)
+    }
+  }, [error, toast])
+
+  useEffect(() => {
+    if (savedNotice) {
+      toast.success(savedNotice)
+      setSavedNotice(null)
+    }
+  }, [savedNotice, toast])
 
   // Form state
   const [fullName, setFullName] = useState('')
@@ -208,18 +224,7 @@ export default function IndividualOnboardingPage() {
       steps={STEPS}
       currentStep={step}
       completedSteps={completedSteps}
-      savedNotice={savedNotice}
     >
-      {error && (
-        <div
-          role="alert"
-          className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-        >
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
       {step === 1 && (
         <div className="space-y-4">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#031E49] text-[#00B16A]">

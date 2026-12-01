@@ -1,15 +1,16 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AlertCircle, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { AdminShell } from '@/components/layout/admin-shell'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, adminApi } from '@/lib/api'
 import type { RolePermissionMatrixData } from '@/lib/types'
 
 export default function AdminRolesPage() {
+  const toast = useToast()
   const [matrix, setMatrix] = useState<RolePermissionMatrixData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -19,7 +20,7 @@ export default function AdminRolesPage() {
         if (!cancelled) setMatrix(res)
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof ApiClientError ? err.message : 'Unable to load role matrix.')
+        if (!cancelled) toast.error(err instanceof ApiClientError ? err.message : 'Unable to load role matrix.')
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -27,7 +28,7 @@ export default function AdminRolesPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [toast])
 
   return (
     <AdminShell
@@ -39,11 +40,6 @@ export default function AdminRolesPage() {
         <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-6 text-xs text-slate-500">
           <Loader2 className="h-4 w-4 animate-spin text-[#00B16A]" />
           Loading permission matrix...
-        </div>
-      ) : error ? (
-        <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{error}</span>
         </div>
       ) : matrix ? (
         <div className="space-y-5">

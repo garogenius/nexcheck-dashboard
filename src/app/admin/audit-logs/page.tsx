@@ -1,16 +1,17 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AlertCircle, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { AdminShell } from '@/components/layout/admin-shell'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, adminApi } from '@/lib/api'
 import type { AdminAuditLogsData } from '@/lib/types'
 
 export default function AdminAuditLogsPage() {
+  const toast = useToast()
   const [logs, setLogs] = useState<AdminAuditLogsData | null>(null)
   const [tab, setTab] = useState<'admin' | 'security'>('admin')
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -20,7 +21,7 @@ export default function AdminAuditLogsPage() {
         if (!cancelled) setLogs(res)
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof ApiClientError ? err.message : 'Unable to load audit logs.')
+        if (!cancelled) toast.error(err instanceof ApiClientError ? err.message : 'Unable to load audit logs.')
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -28,7 +29,7 @@ export default function AdminAuditLogsPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [toast])
 
   return (
     <AdminShell
@@ -61,11 +62,6 @@ export default function AdminAuditLogsPage() {
         <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-6 text-xs text-slate-500">
           <Loader2 className="h-4 w-4 animate-spin text-[#00B16A]" />
           Loading audit logs...
-        </div>
-      ) : error ? (
-        <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{error}</span>
         </div>
       ) : logs ? (
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">

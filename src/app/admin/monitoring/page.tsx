@@ -1,9 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { AlertCircle, Loader2, RefreshCw } from 'lucide-react'
+import { Loader2, RefreshCw } from 'lucide-react'
 import { MetricCard, TrendBarChart } from '@/components/dashboard/dashboard-charts'
 import { AdminShell } from '@/components/layout/admin-shell'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, adminApi } from '@/lib/api'
 import type { AdminMonitoringData, DateRangeKey } from '@/lib/types'
 
@@ -14,25 +15,24 @@ function formatUptime(seconds: number): string {
 }
 
 export default function AdminMonitoringPage() {
+  const toast = useToast()
   const [range, setRange] = useState<DateRangeKey>('30d')
   const [data, setData] = useState<AdminMonitoringData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
   const loadMonitoring = useCallback(async () => {
     setLoading(true)
-    setError(null)
     try {
       const res = await adminApi.getMonitoring(range)
       setData(res)
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof ApiClientError ? err.message : 'Unable to load platform monitoring data.'
       )
     } finally {
       setLoading(false)
     }
-  }, [range])
+  }, [range, toast])
 
   useEffect(() => {
     void loadMonitoring()
@@ -72,16 +72,6 @@ export default function AdminMonitoringPage() {
           Refresh Telemetry
         </button>
       </div>
-
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-        >
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
 
       {loading && !data ? (
         <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-6 text-xs text-slate-500">

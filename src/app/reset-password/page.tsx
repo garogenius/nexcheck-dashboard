@@ -3,20 +3,21 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useState, type FormEvent } from 'react'
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock } from 'lucide-react'
+import { CheckCircle2, Eye, EyeOff, Loader2, Lock } from 'lucide-react'
 import { AuthSplitShell } from '@/components/auth/auth-split-shell'
+import { useToast } from '@/context/toast-context'
 import { ApiClientError, authApi } from '@/lib/api'
 import { evaluatePasswordStrength } from '@/lib/validation'
 
 function ResetPasswordContent() {
   const searchParams = useSearchParams()
+  const toast = useToast()
   const initialToken = searchParams.get('token') ?? ''
 
   const [token, setToken] = useState(initialToken)
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -25,20 +26,19 @@ function ResetPasswordContent() {
     if (isSubmitting) return
 
     if (!token.trim()) {
-      setError('Reset token is missing. Open the link from your email.')
+      toast.error('Reset token is missing. Open the link from your email.')
       return
     }
     const strength = evaluatePasswordStrength(password)
     if (!strength.valid) {
-      setError(strength.message ?? 'Choose a stronger password.')
+      toast.error(strength.message ?? 'Choose a stronger password.')
       return
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match.')
+      toast.error('Passwords do not match.')
       return
     }
 
-    setError(null)
     setIsSubmitting(true)
     try {
       const res = await authApi.resetPassword({
@@ -47,8 +47,9 @@ function ResetPasswordContent() {
         confirmPassword,
       })
       setSuccessMessage(res.message)
+      toast.success(res.message)
     } catch (err) {
-      setError(
+      toast.error(
         err instanceof ApiClientError ? err.message : 'Unable to reset password. Request a new link.'
       )
     } finally {
@@ -69,8 +70,8 @@ function ResetPasswordContent() {
 
       {successMessage ? (
         <div className="space-y-3.5">
-          <div className="flex items-start gap-2 rounded-lg border border-[#00B16A]/30 bg-[#00B16A]/10 p-3 text-xs font-medium text-[#031E49]">
-            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00B16A]" />
+          <div className="flex items-start gap-2 text-xs text-slate-600">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00B16A]" />
             <span>{successMessage}</span>
           </div>
           <Link
@@ -82,15 +83,6 @@ function ResetPasswordContent() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-3">
-          {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-            >
-              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
 
           {!initialToken && (
             <div>
