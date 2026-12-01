@@ -45,37 +45,37 @@ export default function ForgotPasswordPage() {
       topRightLinkLabel="Sign In"
       topRightHref="/login"
     >
-      <div className="space-y-4">
+      <div className="space-y-3.5">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#031E49]">
+          <h1 className="text-xl font-bold tracking-tight text-[#031E49]">
             Reset Your Password
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-0.5 text-xs text-slate-500">
             Enter your account email and we will send secure recovery instructions.
           </p>
         </div>
 
         {submittedMessage ? (
-          <div className="space-y-4">
-            <div className="flex items-start gap-2.5 rounded-xl border border-[#00B16A]/30 bg-[#00B16A]/10 p-3.5 text-xs font-medium text-[#031E49]">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#00B16A]" />
+          <div className="space-y-3.5">
+            <div className="flex items-start gap-2 rounded-lg border border-[#00B16A]/30 bg-[#00B16A]/10 p-3 text-xs font-medium text-[#031E49]">
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00B16A]" />
               <span>{submittedMessage}</span>
             </div>
             <Link
               href="/login"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#031E49] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#061224]"
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#031E49] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#061224]"
             >
               Return to Sign In
             </Link>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+          <form onSubmit={handleSubmit} noValidate className="space-y-3">
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+                className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
@@ -85,7 +85,7 @@ export default function ForgotPasswordPage() {
                 Email Address <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
                   id="forgot-email"
                   name="email"
@@ -94,7 +94,7 @@ export default function ForgotPasswordPage() {
                   placeholder="Enter your email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="nex-input py-2.5 pl-9 pr-3"
+                  className="nex-input py-2 pl-8.5 pr-3"
                   required
                 />
               </div>
@@ -103,11 +103,11 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#031E49] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#061224] disabled:opacity-65"
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#031E49] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#061224] disabled:opacity-65"
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   Sending Recovery Link...
                 </>
               ) : (

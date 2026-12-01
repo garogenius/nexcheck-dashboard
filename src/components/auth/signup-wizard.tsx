@@ -40,19 +40,19 @@ const ACCOUNT_TIERS: Array<{
   {
     value: 'INDIVIDUAL',
     title: 'Individual Account',
-    description: 'Personal identity verification and reusable NexPass credential access.',
+    description: 'Personal identity verification and reusable NexPass access.',
     icon: User,
   },
   {
     value: 'BUSINESS_CORPORATE',
     title: 'Business / Corporate Account',
-    description: 'For fintechs, startups, and companies managing one or more business profiles.',
+    description: 'For fintechs, startups, and companies managing business profiles.',
     icon: Building2,
   },
   {
     value: 'BANKING_ENTERPRISE',
     title: 'Banking / Enterprise Account',
-    description: 'For commercial banks, MFBs, and PSPs with mandatory two-factor security.',
+    description: 'For banks, MFBs, and PSPs with mandatory two-factor security.',
     icon: Landmark,
   },
 ]
@@ -220,18 +220,17 @@ export function SignupWizard() {
 
   return (
     <main className="flex min-h-[100dvh] w-full flex-col bg-[#F8FAFC] lg:h-[100dvh] lg:overflow-hidden">
-      {/* Top Enterprise Header Bar with Horizontal 3-Step Indicator */}
+      {/* Compact Header Bar with 3-Step Indicator */}
       <header className="shrink-0 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
           <Link href="/login" aria-label="NexCheck Home" className="flex shrink-0 items-center">
             <img
               src={assetUrl('/brand/nexcheck-logo-light.png')}
               alt="NexCheck"
-              className="h-7 w-auto object-contain sm:h-8"
+              className="h-6 w-auto object-contain"
             />
           </Link>
 
-          {/* Desktop 3-Step Progress Header */}
           {!registeredInfo && (
             <nav aria-label="Registration steps" className="hidden items-center gap-2 md:flex">
               {STEP_LABELS.map((label, idx) => {
@@ -240,9 +239,9 @@ export function SignupWizard() {
                 const isDone = step > stepNum
                 return (
                   <div key={label} className="flex items-center gap-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       <span
-                        className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
+                        className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${
                           isDone
                             ? 'bg-[#00B16A] text-white'
                             : isActive
@@ -250,7 +249,7 @@ export function SignupWizard() {
                               : 'bg-slate-200 text-slate-600'
                         }`}
                       >
-                        {isDone ? <Check className="h-3.5 w-3.5" /> : stepNum}
+                        {isDone ? <Check className="h-3 w-3" /> : stepNum}
                       </span>
                       <span
                         className={`text-xs font-semibold ${
@@ -262,7 +261,7 @@ export function SignupWizard() {
                     </div>
                     {idx < STEP_LABELS.length - 1 && (
                       <span
-                        className={`h-px w-8 ${isDone ? 'bg-[#00B16A]' : 'bg-slate-200'}`}
+                        className={`h-px w-6 ${isDone ? 'bg-[#00B16A]' : 'bg-slate-200'}`}
                         aria-hidden="true"
                       />
                     )}
@@ -272,41 +271,41 @@ export function SignupWizard() {
             </nav>
           )}
 
-          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs sm:text-[13px]">
+          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs">
             <span className="hidden text-slate-500 sm:inline">Already have an account?</span>
             <Link
               href="/login"
               className="inline-flex items-center gap-1 font-semibold text-[#0B5ED7] transition hover:text-[#031E49]"
             >
               Sign In
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowRight className="h-3 w-3" aria-hidden="true" />
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Centered Multi-Step Card Workspace — fits cleanly on 1 display screen on desktop & mobile */}
+      {/* Compact Centered Multi-Step Card */}
       <section className="flex flex-1 flex-col items-center justify-center px-4 py-4 sm:px-6">
-        <div className="w-full max-w-[540px] rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-7">
+        <div className="w-full max-w-[460px] rounded-xl border border-slate-200/90 bg-white p-5 shadow-2xs sm:p-6">
           {registeredInfo ? (
-            <div className="space-y-4">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#00B16A]/12 text-[#00B16A]">
-                <CheckCircle2 className="h-6 w-6" />
+            <div className="space-y-3.5">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#00B16A]/12 text-[#00B16A]">
+                <CheckCircle2 className="h-5 w-5" />
               </div>
               <div>
-                <h1 className="text-2xl font-extrabold tracking-tight text-[#031E49]">
+                <h1 className="text-xl font-bold tracking-tight text-[#031E49]">
                   Verify Your Email
                 </h1>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
                   We sent an activation link to{' '}
                   <strong className="text-[#031E49]">{registeredInfo.email}</strong>. Open the link
-                  to activate your account and begin onboarding.
+                  to activate your account.
                 </p>
               </div>
 
               {registeredInfo.twoFactorRequired && (
-                <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 text-xs text-[#031E49]">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#00B16A]" />
+                <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-[#F8FAFC] p-3 text-xs text-[#031E49]">
+                  <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00B16A]" />
                   <span>
                     Banking and Enterprise accounts require authenticator-based 2FA setup on first
                     sign-in.
@@ -315,15 +314,15 @@ export function SignupWizard() {
               )}
 
               {resendStatus && (
-                <p className="rounded-xl bg-[#00B16A]/10 px-3.5 py-2.5 text-xs font-medium text-[#031E49]">
+                <p className="rounded-lg bg-[#00B16A]/10 px-3 py-2 text-xs font-medium text-[#031E49]">
                   {resendStatus}
                 </p>
               )}
 
-              <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
+              <div className="flex flex-col gap-2 pt-1 sm:flex-row">
                 <Link
                   href="/login"
-                  className="flex-1 rounded-xl bg-[#031E49] px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-[#061224]"
+                  className="flex-1 rounded-lg bg-[#031E49] px-3.5 py-2.5 text-center text-xs font-bold text-white transition hover:bg-[#061224]"
                 >
                   Go to Sign In
                 </Link>
@@ -331,27 +330,27 @@ export function SignupWizard() {
                   type="button"
                   disabled={isResending}
                   onClick={handleResend}
-                  className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-[#031E49] transition hover:bg-[#F8FAFC] disabled:opacity-60"
+                  className="flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#031E49] transition hover:bg-[#F8FAFC] disabled:opacity-60"
                 >
                   {isResending ? 'Sending...' : 'Resend Link'}
                 </button>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              {/* Mobile Step Progress Bar */}
+            <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+              {/* Mobile Step Progress */}
               <div className="md:hidden">
-                <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-[#031E49]">
+                <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-[#031E49]">
                   <span>
                     Step {step} of 3 — {STEP_LABELS[step - 1]}
                   </span>
                   <span className="text-slate-400">{Math.round((step / 3) * 100)}%</span>
                 </div>
-                <div className="grid grid-cols-3 gap-1.5" aria-hidden="true">
+                <div className="grid grid-cols-3 gap-1" aria-hidden="true">
                   {[1, 2, 3].map((s) => (
                     <div
                       key={s}
-                      className={`h-1.5 rounded-full ${
+                      className={`h-1 rounded-full ${
                         s < step
                           ? 'bg-[#00B16A]'
                           : s === step
@@ -366,26 +365,26 @@ export function SignupWizard() {
               {formError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+                  className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span>{formError}</span>
                 </div>
               )}
 
-              {/* STEP 1: Choose Account Type */}
+              {/* STEP 1 */}
               {step === 1 && (
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   <div>
-                    <h1 className="text-xl font-extrabold tracking-tight text-[#031E49] sm:text-2xl">
+                    <h1 className="text-lg font-bold tracking-tight text-[#031E49] sm:text-xl">
                       Create Your NexCheck Account
                     </h1>
-                    <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-                      Choose the account type that matches how you will use NexCheck.
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Select the account type that fits your organization or personal use.
                     </p>
                   </div>
 
-                  <div className="space-y-2.5" role="radiogroup" aria-label="Account Type">
+                  <div className="space-y-2" role="radiogroup" aria-label="Account Type">
                     {ACCOUNT_TIERS.map(({ value, title, description, icon: Icon }) => {
                       const selected = accountType === value
                       return (
@@ -395,36 +394,36 @@ export function SignupWizard() {
                           role="radio"
                           aria-checked={selected}
                           onClick={() => setAccountType(value)}
-                          className={`flex w-full items-center gap-3.5 rounded-xl border p-3.5 text-left transition focus:outline-none focus:ring-2 focus:ring-[#0B5ED7] ${
+                          className={`flex w-full items-center gap-3 rounded-lg border p-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-[#0B5ED7] ${
                             selected
                               ? 'border-[#031E49] bg-[#031E49]/[0.03] ring-1 ring-[#031E49]'
                               : 'border-slate-200 bg-white hover:border-slate-300'
                           }`}
                         >
                           <span
-                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                               selected
                                 ? 'bg-[#031E49] text-[#00B16A]'
                                 : 'bg-[#F8FAFC] text-slate-500'
                             }`}
                           >
-                            <Icon className="h-5 w-5" aria-hidden="true" />
+                            <Icon className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <div className="text-sm font-bold text-[#031E49]">{title}</div>
-                            <p className="mt-0.5 text-xs leading-snug text-slate-500">
+                            <div className="text-xs font-bold text-[#031E49]">{title}</div>
+                            <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
                               {description}
                             </p>
                           </div>
                           <span
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
                               selected
                                 ? 'border-[#00B16A] bg-[#00B16A] text-white'
                                 : 'border-slate-300 bg-white'
                             }`}
                             aria-hidden="true"
                           >
-                            {selected && <Check className="h-3 w-3" />}
+                            {selected && <Check className="h-2.5 w-2.5" />}
                           </span>
                         </button>
                       )
@@ -434,27 +433,27 @@ export function SignupWizard() {
                   <button
                     type="button"
                     onClick={handleNextFromStep1}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#031E49] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#061224] focus:outline-none focus:ring-2 focus:ring-[#00B16A]"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#031E49] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#061224] focus:outline-none focus:ring-2 focus:ring-[#00B16A]"
                   >
                     Continue
-                    <ArrowRight className="h-4 w-4 text-[#00B16A]" aria-hidden="true" />
+                    <ArrowRight className="h-3.5 w-3.5 text-[#00B16A]" aria-hidden="true" />
                   </button>
                 </div>
               )}
 
-              {/* STEP 2: Personal & Organization Details */}
+              {/* STEP 2 */}
               {step === 2 && (
-                <div className="space-y-3.5">
+                <div className="space-y-3">
                   <div>
-                    <h1 className="text-xl font-extrabold tracking-tight text-[#031E49] sm:text-2xl">
+                    <h1 className="text-lg font-bold tracking-tight text-[#031E49] sm:text-xl">
                       Account Details
                     </h1>
-                    <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+                    <p className="mt-0.5 text-xs text-slate-500">
                       Enter your contact information to set up your account.
                     </p>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div>
                       <label
                         htmlFor="signup-name"
@@ -463,7 +462,7 @@ export function SignupWizard() {
                         Full Name <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <User className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                         <input
                           id="signup-name"
                           name="fullName"
@@ -476,16 +475,16 @@ export function SignupWizard() {
                             clearFieldError('fullName')
                           }}
                           aria-invalid={Boolean(fieldErrors.fullName)}
-                          className={`nex-input py-2.5 pl-10 pr-3.5 ${fieldErrors.fullName ? 'nex-input-error' : ''}`}
+                          className={`nex-input py-2 pl-8.5 pr-3 ${fieldErrors.fullName ? 'nex-input-error' : ''}`}
                           required
                         />
                       </div>
                       {fieldErrors.fullName && (
-                        <p className="mt-1 text-xs text-red-600">{fieldErrors.fullName}</p>
+                        <p className="mt-0.5 text-[11px] text-red-600">{fieldErrors.fullName}</p>
                       )}
                     </div>
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       <div>
                         <label
                           htmlFor="signup-email"
@@ -494,7 +493,7 @@ export function SignupWizard() {
                           Email Address <span className="text-red-500">*</span>
                         </label>
                         <div className="relative">
-                          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                          <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                           <input
                             id="signup-email"
                             name="email"
@@ -507,12 +506,12 @@ export function SignupWizard() {
                               clearFieldError('email')
                             }}
                             aria-invalid={Boolean(fieldErrors.email)}
-                            className={`nex-input py-2.5 pl-10 pr-3.5 ${fieldErrors.email ? 'nex-input-error' : ''}`}
+                            className={`nex-input py-2 pl-8.5 pr-3 ${fieldErrors.email ? 'nex-input-error' : ''}`}
                             required
                           />
                         </div>
                         {fieldErrors.email && (
-                          <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>
+                          <p className="mt-0.5 text-[11px] text-red-600">{fieldErrors.email}</p>
                         )}
                       </div>
 
@@ -524,7 +523,7 @@ export function SignupWizard() {
                           Phone Number <span className="text-red-500">*</span>
                         </label>
                         <div className="relative">
-                          <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                          <Phone className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                           <input
                             id="signup-phone"
                             name="phoneNumber"
@@ -537,12 +536,14 @@ export function SignupWizard() {
                               clearFieldError('phoneNumber')
                             }}
                             aria-invalid={Boolean(fieldErrors.phoneNumber)}
-                            className={`nex-input py-2.5 pl-10 pr-3.5 ${fieldErrors.phoneNumber ? 'nex-input-error' : ''}`}
+                            className={`nex-input py-2 pl-8.5 pr-3 ${fieldErrors.phoneNumber ? 'nex-input-error' : ''}`}
                             required
                           />
                         </div>
                         {fieldErrors.phoneNumber && (
-                          <p className="mt-1 text-xs text-red-600">{fieldErrors.phoneNumber}</p>
+                          <p className="mt-0.5 text-[11px] text-red-600">
+                            {fieldErrors.phoneNumber}
+                          </p>
                         )}
                       </div>
                     </div>
@@ -559,7 +560,7 @@ export function SignupWizard() {
                           <span className="text-red-500">*</span>
                         </label>
                         <div className="relative">
-                          <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                          <Building2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                           <input
                             id="signup-org"
                             name="organizationName"
@@ -576,12 +577,12 @@ export function SignupWizard() {
                               clearFieldError('organizationName')
                             }}
                             aria-invalid={Boolean(fieldErrors.organizationName)}
-                            className={`nex-input py-2.5 pl-10 pr-3.5 ${fieldErrors.organizationName ? 'nex-input-error' : ''}`}
+                            className={`nex-input py-2 pl-8.5 pr-3 ${fieldErrors.organizationName ? 'nex-input-error' : ''}`}
                             required
                           />
                         </div>
                         {fieldErrors.organizationName && (
-                          <p className="mt-1 text-xs text-red-600">
+                          <p className="mt-0.5 text-[11px] text-red-600">
                             {fieldErrors.organizationName}
                           </p>
                         )}
@@ -589,40 +590,40 @@ export function SignupWizard() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-3 pt-1">
+                  <div className="flex items-center gap-2.5 pt-1">
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#031E49] transition hover:bg-[#F8FAFC]"
+                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#031E49] transition hover:bg-[#F8FAFC]"
                     >
-                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                       Back
                     </button>
                     <button
                       type="button"
                       onClick={handleNextFromStep2}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#031E49] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#061224]"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#031E49] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#061224]"
                     >
                       Continue
-                      <ArrowRight className="h-4 w-4 text-[#00B16A]" aria-hidden="true" />
+                      <ArrowRight className="h-3.5 w-3.5 text-[#00B16A]" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
               )}
 
-              {/* STEP 3: Password & Terms */}
+              {/* STEP 3 */}
               {step === 3 && (
-                <div className="space-y-3.5">
+                <div className="space-y-3">
                   <div>
-                    <h1 className="text-xl font-extrabold tracking-tight text-[#031E49] sm:text-2xl">
+                    <h1 className="text-lg font-bold tracking-tight text-[#031E49] sm:text-xl">
                       Secure Your Account
                     </h1>
-                    <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-                      Create a strong password and accept our terms to finish registration.
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Create a strong password and accept our terms to complete signup.
                     </p>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div>
                       <label
                         htmlFor="signup-password"
@@ -631,7 +632,7 @@ export function SignupWizard() {
                         Password <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <Lock className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                         <input
                           id="signup-password"
                           name="password"
@@ -644,27 +645,27 @@ export function SignupWizard() {
                             clearFieldError('password')
                           }}
                           aria-invalid={Boolean(fieldErrors.password)}
-                          className={`nex-input py-2.5 pl-10 pr-11 ${fieldErrors.password ? 'nex-input-error' : ''}`}
+                          className={`nex-input py-2 pl-8.5 pr-9 ${fieldErrors.password ? 'nex-input-error' : ''}`}
                           required
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword((prev) => !prev)}
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#031E49]"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#031E49]"
                         >
                           {showPassword ? (
-                            <EyeOff className="h-4 w-4" />
+                            <EyeOff className="h-3.5 w-3.5" />
                           ) : (
-                            <Eye className="h-4 w-4" />
+                            <Eye className="h-3.5 w-3.5" />
                           )}
                         </button>
                       </div>
                       {fieldErrors.password && (
-                        <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>
+                        <p className="mt-0.5 text-[11px] text-red-600">{fieldErrors.password}</p>
                       )}
 
-                      <div className="mt-2 flex items-center gap-2">
+                      <div className="mt-1.5 flex items-center gap-2">
                         <div className="grid flex-1 grid-cols-4 gap-1" aria-hidden="true">
                           {[1, 2, 3, 4].map((bar) => (
                             <div
@@ -691,7 +692,7 @@ export function SignupWizard() {
                         Confirm Password <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <Lock className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                         <input
                           id="signup-confirm-password"
                           name="confirmPassword"
@@ -704,7 +705,7 @@ export function SignupWizard() {
                             clearFieldError('confirmPassword')
                           }}
                           aria-invalid={Boolean(fieldErrors.confirmPassword)}
-                          className={`nex-input py-2.5 pl-10 pr-11 ${fieldErrors.confirmPassword ? 'nex-input-error' : ''}`}
+                          className={`nex-input py-2 pl-8.5 pr-9 ${fieldErrors.confirmPassword ? 'nex-input-error' : ''}`}
                           required
                         />
                         <button
@@ -713,22 +714,24 @@ export function SignupWizard() {
                           aria-label={
                             showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
                           }
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#031E49]"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#031E49]"
                         >
                           {showConfirmPassword ? (
-                            <EyeOff className="h-4 w-4" />
+                            <EyeOff className="h-3.5 w-3.5" />
                           ) : (
-                            <Eye className="h-4 w-4" />
+                            <Eye className="h-3.5 w-3.5" />
                           )}
                         </button>
                       </div>
                       {fieldErrors.confirmPassword && (
-                        <p className="mt-1 text-xs text-red-600">{fieldErrors.confirmPassword}</p>
+                        <p className="mt-0.5 text-[11px] text-red-600">
+                          {fieldErrors.confirmPassword}
+                        </p>
                       )}
                     </div>
 
                     <div>
-                      <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-600">
+                      <label className="flex cursor-pointer items-start gap-2 text-xs text-slate-600">
                         <input
                           type="checkbox"
                           checked={termsAccepted}
@@ -736,7 +739,7 @@ export function SignupWizard() {
                             setTermsAccepted(e.target.checked)
                             clearFieldError('termsAccepted')
                           }}
-                          className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#031E49]"
+                          className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 accent-[#031E49]"
                         />
                         <span>
                           I accept the NexCheck{' '}
@@ -745,33 +748,35 @@ export function SignupWizard() {
                         </span>
                       </label>
                       {fieldErrors.termsAccepted && (
-                        <p className="mt-1 text-xs text-red-600">{fieldErrors.termsAccepted}</p>
+                        <p className="mt-0.5 text-[11px] text-red-600">
+                          {fieldErrors.termsAccepted}
+                        </p>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 pt-1">
+                  <div className="flex items-center gap-2.5 pt-1">
                     <button
                       type="button"
                       onClick={() => setStep(2)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#031E49] transition hover:bg-[#F8FAFC]"
+                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#031E49] transition hover:bg-[#F8FAFC]"
                     >
-                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                       Back
                     </button>
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#031E49] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#061224] focus:outline-none focus:ring-2 focus:ring-[#00B16A] disabled:cursor-not-allowed disabled:opacity-65"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#031E49] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#061224] focus:outline-none focus:ring-2 focus:ring-[#00B16A] disabled:cursor-not-allowed disabled:opacity-65"
                     >
                       {isSubmitting ? (
                         <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           Creating Account...
                         </>
                       ) : (
                         <>
-                          <ShieldCheck className="h-4 w-4 text-[#00B16A]" aria-hidden="true" />
+                          <ShieldCheck className="h-3.5 w-3.5 text-[#00B16A]" aria-hidden="true" />
                           Create Account
                         </>
                       )}
@@ -783,7 +788,7 @@ export function SignupWizard() {
           )}
         </div>
 
-        <p className="mt-4 text-center text-xs text-slate-500">
+        <p className="mt-3 text-center text-[11px] text-slate-500">
           Secure Identity. Trusted Transactions. · Nohhby Technologies Limited
         </p>
       </section>
