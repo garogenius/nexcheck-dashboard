@@ -1268,7 +1268,7 @@ export const developerApi = {
       accessRequest: ServiceAccessRequestItem
     }>('/developer/requests', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: payload,
       ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
     })
     return res.data!
@@ -1322,7 +1322,7 @@ export const developerApi = {
       warning: string
     }>('/developer/api-keys', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: payload,
       ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
     })
     return res.data!
@@ -1341,7 +1341,7 @@ export const developerApi = {
   ) {
     const res = await rawRequest<{ apiKey: SafeApiKeyItem }>(`/developer/api-keys/${apiKeyId}`, {
       method: 'PATCH',
-      body: JSON.stringify(payload),
+      body: payload,
       ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
     })
     return res.data!
@@ -1355,7 +1355,7 @@ export const developerApi = {
       warning: string
     }>(`/developer/api-keys/${apiKeyId}/rotate`, {
       method: 'POST',
-      body: JSON.stringify({}),
+      body: {},
       ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
     })
     return res.data!
@@ -1366,7 +1366,7 @@ export const developerApi = {
       `/developer/api-keys/${apiKeyId}/suspend`,
       {
         method: 'POST',
-        body: JSON.stringify({ reason }),
+        body: { reason },
         ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
       }
     )
@@ -1378,7 +1378,7 @@ export const developerApi = {
       `/developer/api-keys/${apiKeyId}/revoke`,
       {
         method: 'POST',
-        body: JSON.stringify({ reason }),
+        body: { reason },
         ...(organizationId ? { headers: { 'X-Organization-Id': organizationId } } : {}),
       }
     )
@@ -1432,7 +1432,7 @@ export const adminEntitlementsApi = {
       '/admin/entitlements/catalogue',
       {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: payload,
       }
     )
     return res.data!
@@ -1457,7 +1457,7 @@ export const adminEntitlementsApi = {
       `/admin/entitlements/catalogue/${serviceId}`,
       {
         method: 'PATCH',
-        body: JSON.stringify(payload),
+        body: payload,
       }
     )
     return res.data!
@@ -1499,7 +1499,7 @@ export const adminEntitlementsApi = {
       `/admin/entitlements/requests/${requestId}/approve`,
       {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: payload,
       }
     )
     return res.data!
@@ -1510,7 +1510,7 @@ export const adminEntitlementsApi = {
       `/admin/entitlements/requests/${requestId}/reject`,
       {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: payload,
       }
     )
     return res.data!
@@ -1521,7 +1521,7 @@ export const adminEntitlementsApi = {
       `/admin/entitlements/requests/${requestId}/request-info`,
       {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: payload,
       }
     )
     return res.data!
@@ -1561,7 +1561,7 @@ export const adminEntitlementsApi = {
       '/admin/entitlements/assign',
       {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: payload,
       }
     )
     return res.data!
@@ -1572,7 +1572,7 @@ export const adminEntitlementsApi = {
       `/admin/entitlements/${entitlementId}/activate`,
       {
         method: 'POST',
-        body: JSON.stringify({ reason }),
+        body: { reason },
       }
     )
     return res.data!
@@ -1583,7 +1583,7 @@ export const adminEntitlementsApi = {
       `/admin/entitlements/${entitlementId}/suspend`,
       {
         method: 'POST',
-        body: JSON.stringify({ reason }),
+        body: { reason },
       }
     )
     return res.data!
@@ -1594,7 +1594,7 @@ export const adminEntitlementsApi = {
       `/admin/entitlements/${entitlementId}/restore`,
       {
         method: 'POST',
-        body: JSON.stringify({ reason }),
+        body: { reason },
       }
     )
     return res.data!
@@ -1605,7 +1605,7 @@ export const adminEntitlementsApi = {
       `/admin/entitlements/${entitlementId}/revoke`,
       {
         method: 'POST',
-        body: JSON.stringify({ reason }),
+        body: { reason },
       }
     )
     return res.data!
@@ -1622,7 +1622,7 @@ export const adminEntitlementsApi = {
       results: Array<{ serviceCode: string; ok: boolean; status?: string; error?: string }>
     }>('/admin/entitlements/bulk', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: payload,
     })
     return res.data!
   },
@@ -1663,7 +1663,7 @@ export const adminEntitlementsApi = {
       `/admin/api-keys/${apiKeyId}/suspend`,
       {
         method: 'POST',
-        body: JSON.stringify({ reason }),
+        body: { reason },
       }
     )
     return res.data!
@@ -1674,7 +1674,7 @@ export const adminEntitlementsApi = {
       `/admin/api-keys/${apiKeyId}/revoke`,
       {
         method: 'POST',
-        body: JSON.stringify({ reason }),
+        body: { reason },
       }
     )
     return res.data!
