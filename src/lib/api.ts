@@ -39,15 +39,85 @@ import type {
 const API_BASE =
   (process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000/api/v1').replace(/\/$/, '')
 
+const ACCESS_STORAGE_KEY = 'nexcheck_access_token'
+const REFRESH_STORAGE_KEY = 'nexcheck_refresh_token'
+
 let inMemoryAccessToken: string | null = null
+let inMemoryRefreshToken: string | null = null
 let pendingRefreshPromise: Promise<AuthSessionData | null> | null = null
 
-export function setAccessToken(token: string | null): void {
+function readStoredValue(key: string): string | null {
+  if (typeof window === 'undefined') return null
+  try {
+    return window.sessionStorage.getItem(key) || window.localStorage.getItem(key) || null
+  } catch {
+    return null
+  }
+}
+
+function writeStoredValue(key: string, value: string | null, persistent: boolean): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.sessionStorage.removeItem(key)
+    window.localStorage.removeItem(key)
+    if (value) {
+      if (persistent) {
+        window.localStorage.setItem(key, value)
+      } else {
+        window.sessionStorage.setItem(key, value)
+      }
+    }
+  } catch {
+    // Ignore storage quota or private-mode restrictions
+  }
+}
+
+export function setAccessToken(token: string | null, persistent?: boolean): void {
   inMemoryAccessToken = token
+  if (typeof window === 'undefined') return
+  const usePersistent =
+    persistent !== undefined
+      ? persistent
+      : Boolean(window.localStorage.getItem(REFRESH_STORAGE_KEY))
+  writeStoredValue(ACCESS_STORAGE_KEY, token, usePersistent)
+}
+
+export function setSessionTokens(params: {
+  accessToken: string | null
+  refreshToken?: string | null
+  rememberMe?: boolean
+}): void {
+  const persistent =
+    params.rememberMe !== undefined
+      ? params.rememberMe
+      : typeof window !== 'undefined' && Boolean(window.localStorage.getItem(REFRESH_STORAGE_KEY))
+  inMemoryAccessToken = params.accessToken
+  writeStoredValue(ACCESS_STORAGE_KEY, params.accessToken, persistent)
+  if (params.refreshToken !== undefined) {
+    inMemoryRefreshToken = params.refreshToken
+    writeStoredValue(REFRESH_STORAGE_KEY, params.refreshToken, persistent)
+  }
+}
+
+export function clearSessionTokens(): void {
+  inMemoryAccessToken = null
+  inMemoryRefreshToken = null
+  writeStoredValue(ACCESS_STORAGE_KEY, null, false)
+  writeStoredValue(REFRESH_STORAGE_KEY, null, false)
 }
 
 export function getAccessToken(): string | null {
+  if (!inMemoryAccessToken) {
+    inMemoryAccessToken = readStoredValue(ACCESS_STORAGE_KEY)
+  }
   return inMemoryAccessToken
+}
+
+export function getRefreshToken(): string | null {
+  if (!inMemoryRefreshToken) {
+    inMemoryRefreshToken = readStoredValue(REFRESH_STORAGE_KEY)
+  }
+  return inMemoryRefreshToken
 }
 
 function readCookie(name: string): string | null {
@@ -110,8 +180,9 @@ async function rawRequest<T>(
     headers['Content-Type'] = 'application/json'
   }
 
-  if (inMemoryAccessToken) {
-    headers.Authorization = `Bearer ${inMemoryAccessToken}`
+  const activeAccessToken = getAccessToken()
+  if (activeAccessToken) {
+    headers.Authorization = `Bearer ${activeAccessToken}`
   }
 
   if (method !== 'GET' && method !== 'HEAD') {
@@ -169,18 +240,23 @@ async function refreshSessionOnce(): Promise<AuthSessionData | null> {
   if (!pendingRefreshPromise) {
     pendingRefreshPromise = (async () => {
       try {
+        const storedRefresh = getRefreshToken()
         const res = await rawRequest<AuthSessionData>('/auth/refresh', {
           method: 'POST',
-          body: {},
+          body: storedRefresh ? { refreshToken: storedRefresh } : {},
           retryOnExpire: false,
         })
         if (res.data?.accessToken) {
-          setAccessToken(res.data.accessToken)
+          setSessionTokens({
+            accessToken: res.data.accessToken,
+            refreshToken: res.data.refreshToken ?? storedRefresh,
+            rememberMe: res.data.rememberMe,
+          })
           return res.data
         }
         return null
       } catch {
-        setAccessToken(null)
+        clearSessionTokens()
         return null
       } finally {
         pendingRefreshPromise = null
@@ -209,20 +285,28 @@ export const authApi = {
     })
     const data = res.data!
     if (!data.requiresTwoFactor && data.accessToken) {
-      setAccessToken(data.accessToken)
+      setSessionTokens({
+        accessToken: data.accessToken,
+        refreshToken: data.refreshToken,
+        rememberMe: Boolean(payload.rememberMe ?? data.rememberMe),
+      })
     }
     return data
   },
 
   async logout(allDevices = false) {
+    const storedRefresh = getRefreshToken()
     try {
       await rawRequest('/auth/logout', {
         method: 'POST',
-        body: { allDevices },
+        body: {
+          allDevices,
+          ...(storedRefresh ? { refreshToken: storedRefresh } : {}),
+        },
         retryOnExpire: false,
       })
     } finally {
-      setAccessToken(null)
+      clearSessionTokens()
     }
   },
 
@@ -299,7 +383,11 @@ export const authApi = {
     })
     const data = res.data!
     if ('accessToken' in data && data.accessToken) {
-      setAccessToken(data.accessToken)
+      setSessionTokens({
+        accessToken: data.accessToken,
+        refreshToken: data.refreshToken,
+        rememberMe: data.rememberMe,
+      })
     }
     return data
   },
@@ -319,7 +407,11 @@ export const authApi = {
     })
     const data = res.data!
     if (!data.requiresTwoFactor && data.accessToken) {
-      setAccessToken(data.accessToken)
+      setSessionTokens({
+        accessToken: data.accessToken,
+        refreshToken: data.refreshToken,
+        rememberMe: data.rememberMe,
+      })
     }
     return data
   },

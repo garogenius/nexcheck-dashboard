@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { authApi, setAccessToken } from '@/lib/api'
+import { authApi, clearSessionTokens, setSessionTokens } from '@/lib/api'
 import type {
   AuthSessionData,
   LoginPayload,
@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setPermissions([])
       setSessionId(null)
       setTwoFactorVerified(false)
-      setAccessToken(null)
+      clearSessionTokens()
       return null
     } finally {
       setIsLoading(false)
@@ -66,7 +66,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const completeSession = useCallback((session: AuthSessionData) => {
     if (session.accessToken) {
-      setAccessToken(session.accessToken)
+      setSessionTokens({
+        accessToken: session.accessToken,
+        refreshToken: session.refreshToken,
+        rememberMe: session.rememberMe,
+      })
     }
     setUser(session.user)
     setPermissions(session.permissions ?? [])
