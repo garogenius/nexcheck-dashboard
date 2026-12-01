@@ -73,6 +73,10 @@ export default function OnboardingAccountTypePage() {
       router.replace('/login')
       return
     }
+    if (user.isInternalAdmin) {
+      router.replace('/admin')
+      return
+    }
     if (user.accountType && !twoFactorChallenge && !backupCodes) {
       router.replace(user.onboardingRoute)
     }

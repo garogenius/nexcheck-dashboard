@@ -1,8 +1,22 @@
 import type {
+  AdminAuditLogsData,
+  AdminOverviewData,
+  AdminUserRow,
   AuthSessionData,
+  AuthorizedRepresentative,
+  IndividualProfileData,
+  InternalAdminRole,
+  KybDocumentMetadata,
   LoginPayload,
   LoginResponseData,
+  OnboardingProgressData,
+  OrganizationMemberData,
+  OrganizationProfileData,
+  OrganizationRole,
+  PlatformSettingItem,
   RegisterPayload,
+  RolePermissionMatrixData,
+  SelectAccountTypePayload,
   TwoFactorSetupData,
   UserProfile,
 } from './types'
@@ -68,11 +82,13 @@ async function rawRequest<T>(
     method?: string
     body?: unknown
     retryOnExpire?: boolean
+    headers?: Record<string, string>
   } = {}
 ): Promise<ApiEnvelope<T>> {
   const method = options.method ?? 'GET'
   const headers: Record<string, string> = {
     Accept: 'application/json',
+    ...(options.headers ?? {}),
   }
 
   if (options.body !== undefined) {
@@ -219,12 +235,15 @@ export const authApi = {
   },
 
   async resetPassword(payload: { token: string; password: string; confirmPassword: string }) {
-    const res = await rawRequest<{ reset: boolean; message: string }>('/auth/reset-password', {
+    const res = await rawRequest<{ reset: boolean; message?: string }>('/auth/reset-password', {
       method: 'POST',
       body: payload,
       retryOnExpire: false,
     })
-    return res.data!
+    return {
+      reset: Boolean(res.data?.reset),
+      message: res.message ?? res.data?.message ?? 'Your password has been updated.',
+    }
   },
 
   async verifyEmail(token: string) {
@@ -233,11 +252,7 @@ export const authApi = {
       user: UserProfile
       twoFactorRequired: boolean
       onboardingRoute: string
-    }>('/auth/verify-email', {
-      method: 'POST',
-      body: { token },
-      retryOnExpire: false,
-    })
+    }>('/auth/verify-email', { method: 'POST', body: { token }, retryOnExpire: false })
     return res.data!
   },
 
@@ -259,14 +274,14 @@ export const authApi = {
   },
 
   async verifyTwoFactor(payload: { code: string; twoFactorToken?: string }) {
-    const res = await rawRequest<AuthSessionData | { twoFactorEnabled?: boolean; verified?: boolean; backupCodes?: string[]; user: UserProfile }>(
-      '/auth/2fa/verify',
-      {
-        method: 'POST',
-        body: payload,
-        retryOnExpire: !payload.twoFactorToken,
-      }
-    )
+    const res = await rawRequest<
+      | AuthSessionData
+      | { twoFactorEnabled?: boolean; verified?: boolean; backupCodes?: string[]; user: UserProfile }
+    >('/auth/2fa/verify', {
+      method: 'POST',
+      body: payload,
+      retryOnExpire: !payload.twoFactorToken,
+    })
     const data = res.data!
     if ('accessToken' in data && data.accessToken) {
       setAccessToken(data.accessToken)
@@ -277,18 +292,12 @@ export const authApi = {
   async disableTwoFactor(payload: { password: string; code: string }) {
     const res = await rawRequest<{ twoFactorEnabled: boolean; user: UserProfile }>(
       '/auth/2fa/disable',
-      {
-        method: 'POST',
-        body: payload,
-      }
+      { method: 'POST', body: payload }
     )
     return res.data!
   },
 
-  async selectAccountType(payload: {
-    accountType: 'INDIVIDUAL' | 'BUSINESS_CORPORATE' | 'BANKING_ENTERPRISE'
-    organizationName?: string
-  }): Promise<LoginResponseData> {
+  async selectAccountType(payload: SelectAccountTypePayload): Promise<LoginResponseData> {
     const res = await rawRequest<LoginResponseData>('/auth/onboarding/account-type', {
       method: 'POST',
       body: payload,
@@ -300,13 +309,360 @@ export const authApi = {
     return data
   },
 
-  async checkOnboardingAccess(accountType: 'individual' | 'business' | 'enterprise') {
+  async checkOnboardingAccess(segment: 'individual' | 'business' | 'enterprise') {
     const res = await rawRequest<{
+      allowed: boolean
       accountType: string
-      stage: string
-      userId: string
-      twoFactorVerified?: boolean
-    }>(`/auth/onboarding/${accountType}`, { method: 'GET' })
+      role: string
+      onboardingStep: string
+    }>(`/auth/onboarding/${segment}`, { method: 'GET' })
+    return res.data!
+  },
+}
+
+// --- Feature 02 API Clients ---
+
+export const profileApi = {
+  async getCurrentProfile() {
+    const res = await rawRequest<{
+      user: UserProfile
+      individualProfile: IndividualProfileData
+      activeOrganization: {
+        id: string
+        kind: string
+        legalName: string
+        tradingName: string | null
+        status: string
+        verificationStatus: string
+        logoUrl: string | null
+        membershipRole: OrganizationRole
+        isDefault: boolean
+      } | null
+      organizationsCount: number
+    }>('/profile/me', { method: 'GET' })
+    return res.data!
+  },
+
+  async getIndividualProfile() {
+    const res = await rawRequest<IndividualProfileData>('/profile/individual', { method: 'GET' })
+    return res.data!
+  },
+
+  async updateIndividualProfile(payload: {
+    fullName?: string
+    phoneNumber?: string
+    profilePictureUrl?: string | null
+    country?: string | null
+    state?: string | null
+    city?: string | null
+    residentialAddress?: string | null
+    dateOfBirth?: string | null
+    gender?: 'MALE' | 'FEMALE' | 'NON_BINARY' | 'PREFER_NOT_TO_SAY' | null
+  }) {
+    const res = await rawRequest<IndividualProfileData>('/profile/individual', {
+      method: 'PUT',
+      body: payload,
+    })
+    return res.data!
+  },
+}
+
+export const onboardingApi = {
+  async getProgress() {
+    const res = await rawRequest<OnboardingProgressData>('/onboarding/progress', { method: 'GET' })
+    return res.data!
+  },
+
+  async saveProgress(payload: {
+    currentStep: number
+    completedSteps: number[]
+    draftData: Record<string, unknown>
+  }) {
+    const res = await rawRequest<OnboardingProgressData>('/onboarding/progress', {
+      method: 'PUT',
+      body: payload,
+    })
+    return res.data!
+  },
+
+  async complete() {
+    const res = await rawRequest<{
+      user: UserProfile
+      onboardingStatus: string
+      completedAt: string
+      nextRoute: string
+    }>('/onboarding/complete', { method: 'POST', body: {} })
+    return res.data!
+  },
+}
+
+export interface CreateBusinessOrgPayload {
+  kind: 'BUSINESS_CORPORATE'
+  legalName: string
+  tradingName?: string | null
+  businessType: string
+  industry: string
+  countryOfRegistration: string
+  registrationNumber: string
+  officialEmail: string
+  officialPhone: string
+  website?: string | null
+  registeredAddress: string
+  operationalAddress?: string | null
+  logoUrl?: string | null
+  description?: string | null
+  authorizedRepresentative: AuthorizedRepresentative
+  kybDocumentsMetadata?: KybDocumentMetadata[]
+  submitForReview?: boolean
+}
+
+export interface CreateEnterpriseOrgPayload {
+  kind: 'BANKING_ENTERPRISE'
+  legalName: string
+  tradingName?: string | null
+  institutionType: string
+  industry?: string | null
+  countryOfRegistration: string
+  registrationNumber: string
+  regulatoryAuthority?: string | null
+  licenseNumber?: string | null
+  regulatoryIdentifier?: string | null
+  officialEmail: string
+  officialPhone: string
+  website?: string | null
+  registeredAddress: string
+  operationalAddress?: string | null
+  logoUrl?: string | null
+  description?: string | null
+  authorizedRepresentatives: AuthorizedRepresentative[]
+  complianceContactName: string
+  complianceContactEmail: string
+  complianceContactPhone: string
+  technicalContactName: string
+  technicalContactEmail: string
+  technicalContactPhone: string
+  kybDocumentsMetadata?: KybDocumentMetadata[]
+  submitForReview?: boolean
+}
+
+export const organizationsApi = {
+  async list(includeArchived = false) {
+    const query = includeArchived ? '?includeArchived=true' : ''
+    const res = await rawRequest<{
+      activeOrganizationId: string | null
+      defaultOrganizationId: string | null
+      organizations: OrganizationProfileData[]
+    }>(`/organizations${query}`, { method: 'GET' })
+    return res.data!
+  },
+
+  async create(payload: CreateBusinessOrgPayload | CreateEnterpriseOrgPayload) {
+    const res = await rawRequest<OrganizationProfileData>('/organizations', {
+      method: 'POST',
+      body: payload,
+    })
+    return res.data!
+  },
+
+  async getById(id: string) {
+    const res = await rawRequest<OrganizationProfileData>(`/organizations/${id}`, {
+      method: 'GET',
+    })
+    return res.data!
+  },
+
+  async update(id: string, payload: Record<string, unknown>) {
+    const res = await rawRequest<OrganizationProfileData>(`/organizations/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    })
+    return res.data!
+  },
+
+  async switchActive(organizationId: string) {
+    const res = await rawRequest<{
+      activeOrganizationId: string
+      organization: OrganizationProfileData
+    }>('/organizations/switch', { method: 'POST', body: { organizationId } })
+    return res.data!
+  },
+
+  async setDefault(id: string) {
+    const res = await rawRequest<{
+      defaultOrganizationId: string
+      activeOrganizationId: string
+      organization: OrganizationProfileData
+    }>(`/organizations/${id}/default`, { method: 'POST', body: {} })
+    return res.data!
+  },
+
+  async archive(id: string) {
+    const res = await rawRequest<OrganizationProfileData>(`/organizations/${id}/archive`, {
+      method: 'POST',
+      body: {},
+    })
+    return res.data!
+  },
+
+  async listMembers(organizationId: string) {
+    const res = await rawRequest<OrganizationMemberData[]>(
+      `/organizations/${organizationId}/members`,
+      { method: 'GET' }
+    )
+    return res.data!
+  },
+
+  async addMember(organizationId: string, payload: { email: string; role: OrganizationRole }) {
+    const res = await rawRequest<OrganizationMemberData>(
+      `/organizations/${organizationId}/members`,
+      { method: 'POST', body: payload }
+    )
+    return res.data!
+  },
+
+  async updateMemberRole(organizationId: string, memberId: string, role: OrganizationRole) {
+    const res = await rawRequest<OrganizationMemberData>(
+      `/organizations/${organizationId}/members/${memberId}`,
+      { method: 'PATCH', body: { role } }
+    )
+    return res.data!
+  },
+
+  async removeMember(organizationId: string, memberId: string) {
+    const res = await rawRequest<{ removed: boolean; memberId: string }>(
+      `/organizations/${organizationId}/members/${memberId}`,
+      { method: 'DELETE' }
+    )
+    return res.data!
+  },
+}
+
+export const adminApi = {
+  async getOverview() {
+    const res = await rawRequest<AdminOverviewData>('/admin/overview', { method: 'GET' })
+    return res.data!
+  },
+
+  async listUsers(params?: { search?: string; accountType?: string; status?: string }) {
+    const qs = new URLSearchParams()
+    if (params?.search) qs.set('search', params.search)
+    if (params?.accountType) qs.set('accountType', params.accountType)
+    if (params?.status) qs.set('status', params.status)
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    const res = await rawRequest<AdminUserRow[]>(`/admin/users${suffix}`, { method: 'GET' })
+    return res.data!
+  },
+
+  async updateUserStatus(userId: string, payload: { accountStatus: 'ACTIVE' | 'SUSPENDED'; reason: string }) {
+    const res = await rawRequest<UserProfile>(`/admin/users/${userId}/status`, {
+      method: 'PATCH',
+      body: payload,
+    })
+    return res.data!
+  },
+
+  async listOrganizations(params?: {
+    search?: string
+    kind?: string
+    status?: string
+    verificationStatus?: string
+  }) {
+    const qs = new URLSearchParams()
+    if (params?.search) qs.set('search', params.search)
+    if (params?.kind) qs.set('kind', params.kind)
+    if (params?.status) qs.set('status', params.status)
+    if (params?.verificationStatus) qs.set('verificationStatus', params.verificationStatus)
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    const res = await rawRequest<OrganizationProfileData[]>(`/admin/organizations${suffix}`, {
+      method: 'GET',
+    })
+    return res.data!
+  },
+
+  async getOrganizationDetail(orgId: string) {
+    const res = await rawRequest<OrganizationProfileData>(`/admin/organizations/${orgId}`, {
+      method: 'GET',
+    })
+    return res.data!
+  },
+
+  async reviewOrganization(
+    orgId: string,
+    payload: { verificationStatus: 'IN_REVIEW' | 'APPROVED' | 'REJECTED'; reviewNotes: string }
+  ) {
+    const res = await rawRequest<OrganizationProfileData>(`/admin/organizations/${orgId}/review`, {
+      method: 'PATCH',
+      body: payload,
+    })
+    return res.data!
+  },
+
+  async updateOrganizationStatus(
+    orgId: string,
+    payload: { status: 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED'; reason: string }
+  ) {
+    const res = await rawRequest<OrganizationProfileData>(`/admin/organizations/${orgId}/status`, {
+      method: 'PATCH',
+      body: payload,
+    })
+    return res.data!
+  },
+
+  async listAdministrators() {
+    const res = await rawRequest<Array<UserProfile & { lastLoginAt: string | null }>>(
+      '/admin/administrators',
+      { method: 'GET' }
+    )
+    return res.data!
+  },
+
+  async provisionAdministrator(payload: {
+    fullName: string
+    email: string
+    phoneNumber: string
+    password: string
+    role: InternalAdminRole
+  }) {
+    const res = await rawRequest<UserProfile>('/admin/administrators', {
+      method: 'POST',
+      body: payload,
+    })
+    return res.data!
+  },
+
+  async updateAdministratorRole(
+    adminId: string,
+    payload: { role: InternalAdminRole; reason: string }
+  ) {
+    const res = await rawRequest<UserProfile>(`/admin/administrators/${adminId}/role`, {
+      method: 'PATCH',
+      body: payload,
+    })
+    return res.data!
+  },
+
+  async getRoles() {
+    const res = await rawRequest<RolePermissionMatrixData>('/admin/roles', { method: 'GET' })
+    return res.data!
+  },
+
+  async getAuditLogs(limit = 50) {
+    const res = await rawRequest<AdminAuditLogsData>(`/admin/audit-logs?limit=${limit}`, {
+      method: 'GET',
+    })
+    return res.data!
+  },
+
+  async getSettings() {
+    const res = await rawRequest<PlatformSettingItem[]>('/admin/settings', { method: 'GET' })
+    return res.data!
+  },
+
+  async updateSetting(payload: { key: string; value: unknown; description?: string }) {
+    const res = await rawRequest<PlatformSettingItem>('/admin/settings', {
+      method: 'PATCH',
+      body: payload,
+    })
     return res.data!
   },
 }
