@@ -14,7 +14,7 @@ export interface UserProfile {
   fullName: string
   email: string
   phoneNumber: string
-  accountType: AccountType
+  accountType: AccountType | null
   role: UserRole
   accountStatus: string
   organizationName: string | null
@@ -59,14 +59,17 @@ export interface TwoFactorSetupData {
 }
 
 export interface RegisterPayload {
-  accountType: AccountType
   fullName: string
   email: string
   phoneNumber: string
-  organizationName?: string
   password: string
   confirmPassword: string
   termsAccepted: boolean
+}
+
+export interface SelectAccountTypePayload {
+  accountType: AccountType
+  organizationName?: string
 }
 
 export interface LoginPayload {

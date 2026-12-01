@@ -52,6 +52,10 @@ export function ProtectedOnboardingView({
       router.replace('/login')
       return
     }
+    if (!user.accountType) {
+      router.replace('/onboarding')
+      return
+    }
     if (user.accountType !== expectedAccountType) {
       router.replace(user.onboardingRoute)
       return

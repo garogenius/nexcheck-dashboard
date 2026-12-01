@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
-import { SignupWizard } from '@/components/auth/signup-wizard'
+import { SignupForm } from '@/components/auth/signup-form'
 
 export const metadata: Metadata = {
   title: 'Create Account',
 }
 
 export default function SignupPage() {
-  return <SignupWizard />
+  return <SignupForm />
 }

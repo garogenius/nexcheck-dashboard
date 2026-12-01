@@ -1,5 +1,3 @@
-import type { AccountType } from './types'
-
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_REGEX = /^\+?[0-9][0-9\s-]{8,18}$/
 
@@ -88,20 +86,14 @@ export function validatePhoneNumber(phone: string): string | null {
 }
 
 export function validateSignupForm(values: {
-  accountType: AccountType
   fullName: string
   email: string
   phoneNumber: string
-  organizationName: string
   password: string
   confirmPassword: string
   termsAccepted: boolean
 }): Record<string, string> {
   const errors: Record<string, string> = {}
-
-  if (!['INDIVIDUAL', 'BUSINESS_CORPORATE', 'BANKING_ENTERPRISE'].includes(values.accountType)) {
-    errors.accountType = 'Select a valid account type.'
-  }
 
   if (values.fullName.trim().length < 2) {
     errors.fullName = 'Full name must be at least 2 characters.'
@@ -112,17 +104,6 @@ export function validateSignupForm(values: {
 
   const phoneError = validatePhoneNumber(values.phoneNumber)
   if (phoneError) errors.phoneNumber = phoneError
-
-  if (
-    (values.accountType === 'BUSINESS_CORPORATE' ||
-      values.accountType === 'BANKING_ENTERPRISE') &&
-    values.organizationName.trim().length < 2
-  ) {
-    errors.organizationName =
-      values.accountType === 'BANKING_ENTERPRISE'
-        ? 'Institution name is required.'
-        : 'Business name is required.'
-  }
 
   const strength = evaluatePasswordStrength(values.password)
   if (!strength.valid && strength.message) {

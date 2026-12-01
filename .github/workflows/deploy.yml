@@ -42,7 +42,7 @@ jobs:
         env:
           GITHUB_PAGES: "true"
           NEXT_PUBLIC_BASE_PATH: "/nexcheck-dashboard"
-          NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL || 'https://nexcheck-backend.onrender.com/api/v1' }}
+          NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL || 'https://creative-rebirth-staging-f7f71ac2.up.railway.app/api/v1' }}
           NEXT_PUBLIC_MARKETING_URL: "https://garogenius.github.io/nexcheck-website/"
         run: pnpm run build
 

@@ -285,6 +285,21 @@ export const authApi = {
     return res.data!
   },
 
+  async selectAccountType(payload: {
+    accountType: 'INDIVIDUAL' | 'BUSINESS_CORPORATE' | 'BANKING_ENTERPRISE'
+    organizationName?: string
+  }): Promise<LoginResponseData> {
+    const res = await rawRequest<LoginResponseData>('/auth/onboarding/account-type', {
+      method: 'POST',
+      body: payload,
+    })
+    const data = res.data!
+    if (!data.requiresTwoFactor && data.accessToken) {
+      setAccessToken(data.accessToken)
+    }
+    return data
+  },
+
   async checkOnboardingAccess(accountType: 'individual' | 'business' | 'enterprise') {
     const res = await rawRequest<{
       accountType: string
