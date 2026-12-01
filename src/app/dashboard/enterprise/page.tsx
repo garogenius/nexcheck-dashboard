@@ -31,6 +31,7 @@ import {
 import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { BusinessDocumentsPanel } from '@/components/verification/business-documents-panel'
 import { IdentroKycPanel } from '@/components/verification/identro-kyc-panel'
+import { NexCheckWalletCard } from '@/components/wallet/nexcheck-wallet-card'
 import { useAuth } from '@/context/auth-context'
 import { useToast } from '@/context/toast-context'
 import {
@@ -262,6 +263,8 @@ export default function EnterpriseDashboardPage() {
                 <MetricCard label="Avg Response Time" value={`${data.metrics.avgResponseTimeMs} ms`} />
               </section>
 
+              <NexCheckWalletCard />
+
               <TrendBarChart
                 title="Institutional API Traffic Trend"
                 subtitle={`Daily ${environment} API telemetry for ${inst.legalName}`}
@@ -307,7 +310,7 @@ export default function EnterpriseDashboardPage() {
                   inst.enterpriseProfile?.authorizedRepresentatives?.[0]?.fullName ?? user?.fullName ?? ''
                 }
                 title="Executive Director & Authorized Rep Verification (NIN, BVN & Address)"
-                subtitle="Live Identro verification for bank directors, compliance officers, and authorized signatories."
+                subtitle="Live identity verification for bank directors, compliance officers, and authorized signatories."
                 onCompleted={() => void loadWorkspace(inst.id)}
               />
             </div>

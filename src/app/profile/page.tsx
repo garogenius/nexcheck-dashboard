@@ -7,6 +7,7 @@ import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { useAuth } from '@/context/auth-context'
 import { useToast } from '@/context/toast-context'
 import { ApiClientError, profileApi } from '@/lib/api'
+import { NIGERIAN_STATES } from '@/lib/nigerian-states'
 import type { IndividualProfileData } from '@/lib/types'
 
 export default function IndividualProfilePage() {
@@ -279,13 +280,33 @@ export default function IndividualProfilePage() {
                 <label htmlFor="prof-state" className="mb-1 block text-xs font-semibold text-[#061224]">
                   State / Region
                 </label>
-                <input
-                  id="prof-state"
-                  type="text"
-                  value={stateRegion}
-                  onChange={(e) => setStateRegion(e.target.value)}
-                  className="nex-input px-3 py-2"
-                />
+                {country.trim().toLowerCase() === 'nigeria' || country.trim() === '' ? (
+                  <select
+                    id="prof-state"
+                    value={stateRegion}
+                    onChange={(e) => setStateRegion(e.target.value)}
+                    className="nex-input bg-white px-3 py-2"
+                  >
+                    <option value="">Select state</option>
+                    {stateRegion &&
+                      !(NIGERIAN_STATES as readonly string[]).includes(stateRegion) && (
+                        <option value={stateRegion}>{stateRegion}</option>
+                      )}
+                    {NIGERIAN_STATES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    id="prof-state"
+                    type="text"
+                    value={stateRegion}
+                    onChange={(e) => setStateRegion(e.target.value)}
+                    className="nex-input px-3 py-2"
+                  />
+                )}
               </div>
 
               <div>

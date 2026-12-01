@@ -13,10 +13,18 @@ import {
   UserCheck,
 } from 'lucide-react'
 import { OnboardingShell } from '@/components/onboarding/onboarding-shell'
+import { DocumentUploadField } from '@/components/ui/document-upload-field'
 import { ImageUploadField } from '@/components/ui/image-upload-field'
+import { NexCheckWalletCard } from '@/components/wallet/nexcheck-wallet-card'
 import { useAuth } from '@/context/auth-context'
 import { useToast } from '@/context/toast-context'
 import { ApiClientError, onboardingApi, profileApi } from '@/lib/api'
+import { NIGERIAN_STATES } from '@/lib/nigerian-states'
+import type {
+  CustomerWalletData,
+  ProofOfAddressType,
+  UploadedOnboardingDocumentRef,
+} from '@/lib/types'
 
 const STEPS = [
   { number: 1, label: 'Welcome' },
@@ -37,6 +45,7 @@ export default function IndividualOnboardingPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [savedNotice, setSavedNotice] = useState<string | null>(null)
+  const [provisionedWallet, setProvisionedWallet] = useState<CustomerWalletData | null>(null)
 
   useEffect(() => {
     if (error) {
@@ -62,6 +71,9 @@ export default function IndividualOnboardingPage() {
   const [stateRegion, setStateRegion] = useState('')
   const [city, setCity] = useState('')
   const [residentialAddress, setResidentialAddress] = useState('')
+  const [proofOfAddressType, setProofOfAddressType] = useState<ProofOfAddressType>('UTILITY_BILL')
+  const [proofOfAddressDoc, setProofOfAddressDoc] = useState<UploadedOnboardingDocumentRef | null>(null)
+  const [proofOfAddressMeterNumber, setProofOfAddressMeterNumber] = useState('')
 
   useEffect(() => {
     if (isLoading) return
@@ -102,6 +114,29 @@ export default function IndividualOnboardingPage() {
         setResidentialAddress(
           (draft.residentialAddress as string) || profile.residentialAddress || ''
         )
+        setProofOfAddressType(
+          ((draft.proofOfAddressType as ProofOfAddressType) ||
+            profile.proofOfAddressType ||
+            'UTILITY_BILL') as ProofOfAddressType
+        )
+        setProofOfAddressDoc(
+          (draft.proofOfAddressDoc as UploadedOnboardingDocumentRef | null) ||
+            (profile.proofOfAddressUrl
+              ? {
+                  mediaId: 'existing',
+                  documentType:
+                    profile.proofOfAddressType === 'BANK_STATEMENT'
+                      ? 'BANK_STATEMENT'
+                      : 'UTILITY_BILL',
+                  documentTitle: 'Uploaded Proof of Address',
+                  fileUrl: profile.proofOfAddressUrl,
+                  filename: 'Uploaded Proof of Address',
+                }
+              : null)
+        )
+        setProofOfAddressMeterNumber(
+          (draft.proofOfAddressMeterNumber as string) || profile.proofOfAddressMeterNumber || ''
+        )
         setStep(progress.onboardingStatus === 'COMPLETED' ? 5 : Math.min(progress.currentStep || 1, 5))
         setCompletedSteps(progress.completedSteps || [])
       })
@@ -130,6 +165,9 @@ export default function IndividualOnboardingPage() {
       state: stateRegion.trim(),
       city: city.trim(),
       residentialAddress: residentialAddress.trim(),
+      proofOfAddressType,
+      proofOfAddressDoc,
+      proofOfAddressMeterNumber: proofOfAddressMeterNumber.trim() || null,
     }
   }
 
@@ -141,9 +179,15 @@ export default function IndividualOnboardingPage() {
     if (current === 3) {
       if (phoneNumber.trim().length < 7) return 'Enter a valid phone number.'
       if (country.trim().length < 2) return 'Enter your country of residence.'
-      if (stateRegion.trim().length < 2) return 'Enter your state or region.'
+      if (stateRegion.trim().length < 2) return 'Select your state or region.'
       if (city.trim().length < 2) return 'Enter your city.'
       if (residentialAddress.trim().length < 5) return 'Enter your residential address.'
+      if (proofOfAddressType === 'METER_NUMBER') {
+        if (proofOfAddressMeterNumber.trim().length < 6)
+          return 'Enter your electricity meter number as proof of address.'
+      } else if (!proofOfAddressDoc) {
+        return `Upload your ${proofOfAddressType === 'BANK_STATEMENT' ? 'bank statement' : 'utility bill'} as proof of address.`
+      }
     }
     return null
   }
@@ -194,11 +238,18 @@ export default function IndividualOnboardingPage() {
         state: stateRegion.trim(),
         city: city.trim(),
         residentialAddress: residentialAddress.trim(),
+        proofOfAddressType,
+        proofOfAddressUrl:
+          proofOfAddressType === 'METER_NUMBER' ? null : (proofOfAddressDoc?.fileUrl ?? null),
+        proofOfAddressMeterNumber:
+          proofOfAddressType === 'METER_NUMBER' ? proofOfAddressMeterNumber.trim() : null,
       })
-      await onboardingApi.complete()
+      const completion = await onboardingApi.complete()
+      setProvisionedWallet(completion.wallet ?? null)
       await restoreSession()
       setCompletedSteps([1, 2, 3, 4, 5])
       setStep(5)
+      toast.success('Individual onboarding completed and wallet initialized.')
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Unable to complete onboarding.')
     } finally {
@@ -416,15 +467,36 @@ export default function IndividualOnboardingPage() {
               <label htmlFor="ind-state" className="mb-1 block text-xs font-semibold text-[#061224]">
                 State / Region <span className="text-red-500">*</span>
               </label>
-              <input
-                id="ind-state"
-                type="text"
-                placeholder="e.g. Lagos"
-                value={stateRegion}
-                onChange={(e) => setStateRegion(e.target.value)}
-                className="nex-input px-3 py-2"
-                required
-              />
+              {country.trim().toLowerCase() === 'nigeria' ? (
+                <select
+                  id="ind-state"
+                  value={stateRegion}
+                  onChange={(e) => setStateRegion(e.target.value)}
+                  className="nex-input bg-white px-3 py-2"
+                  required
+                >
+                  <option value="">Select state</option>
+                  {stateRegion &&
+                    !(NIGERIAN_STATES as readonly string[]).includes(stateRegion) && (
+                      <option value={stateRegion}>{stateRegion}</option>
+                    )}
+                  {NIGERIAN_STATES.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id="ind-state"
+                  type="text"
+                  placeholder="Enter state or region"
+                  value={stateRegion}
+                  onChange={(e) => setStateRegion(e.target.value)}
+                  className="nex-input px-3 py-2"
+                  required
+                />
+              )}
             </div>
 
             <div>
@@ -455,6 +527,73 @@ export default function IndividualOnboardingPage() {
                 className="nex-input px-3 py-2"
                 required
               />
+            </div>
+
+            <div className="sm:col-span-2 space-y-3 rounded-lg border border-slate-200 bg-[#F8FAFC] p-3.5">
+              <div>
+                <div className="text-xs font-bold text-[#031E49]">
+                  Proof of Address <span className="text-red-500">*</span>
+                </div>
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  Provide a recent Utility Bill, Bank Statement, or Electricity Meter Number.
+                </p>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {(
+                  [
+                    { value: 'UTILITY_BILL', label: 'Utility Bill' },
+                    { value: 'BANK_STATEMENT', label: 'Bank Statement' },
+                    { value: 'METER_NUMBER', label: 'Meter Number' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setProofOfAddressType(opt.value)}
+                    className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                      proofOfAddressType === opt.value
+                        ? 'border-[#031E49] bg-[#031E49] text-white'
+                        : 'border-slate-200 bg-white text-[#031E49] hover:border-slate-300'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              {proofOfAddressType === 'METER_NUMBER' ? (
+                <div>
+                  <label htmlFor="ind-meter" className="mb-1 block text-xs font-semibold text-[#061224]">
+                    Electricity Meter Number <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="ind-meter"
+                    type="text"
+                    inputMode="numeric"
+                    value={proofOfAddressMeterNumber}
+                    onChange={(e) =>
+                      setProofOfAddressMeterNumber(e.target.value.replace(/[^\dA-Za-z-]/g, ''))
+                    }
+                    placeholder="e.g. 45701150570"
+                    className="nex-input bg-white px-3 py-2 font-mono"
+                  />
+                </div>
+              ) : (
+                <DocumentUploadField
+                  id="ind-poa-doc"
+                  label={
+                    proofOfAddressType === 'BANK_STATEMENT'
+                      ? 'Bank Statement (Last 3 Months)'
+                      : 'Utility Bill (Last 3 Months)'
+                  }
+                  documentType={
+                    proofOfAddressType === 'BANK_STATEMENT' ? 'BANK_STATEMENT' : 'UTILITY_BILL'
+                  }
+                  required
+                  value={proofOfAddressDoc}
+                  onChange={setProofOfAddressDoc}
+                />
+              )}
             </div>
           </div>
 
@@ -527,9 +666,17 @@ export default function IndividualOnboardingPage() {
                 {[city, stateRegion, country].filter(Boolean).join(', ')}
               </dd>
             </div>
-            <div className="sm:col-span-2">
+            <div>
               <dt className="text-slate-500">Residential Address</dt>
               <dd className="font-semibold text-[#031E49]">{residentialAddress}</dd>
+            </div>
+            <div>
+              <dt className="text-slate-500">Proof of Address</dt>
+              <dd className="font-semibold text-[#031E49]">
+                {proofOfAddressType === 'METER_NUMBER'
+                  ? `Meter No: ${proofOfAddressMeterNumber}`
+                  : `${proofOfAddressType.replace(/_/g, ' ')} (${proofOfAddressDoc?.filename || 'Uploaded'})`}
+              </dd>
             </div>
           </dl>
 
@@ -565,17 +712,20 @@ export default function IndividualOnboardingPage() {
       )}
 
       {step === 5 && (
-        <div className="space-y-4 py-2 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#00B16A]/15 text-[#00B16A]">
-            <CheckCircle2 className="h-6 w-6" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-[#031E49]">Individual Onboarding Complete</h2>
+        <div className="space-y-4 py-2">
+          <div className="text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#00B16A]/15 text-[#00B16A]">
+              <CheckCircle2 className="h-6 w-6" />
+            </div>
+            <h2 className="mt-3 text-lg font-bold text-[#031E49]">Individual Onboarding Complete</h2>
             <p className="mx-auto mt-1 max-w-md text-xs text-slate-600">
-              Your personal NexCheck profile has been saved. You can review or update your personal
-              information and security settings anytime.
+              Your personal NexCheck profile and wallet account have been set up. You can manage
+              your identity, wallet, and security settings anytime.
             </p>
           </div>
+
+          <NexCheckWalletCard initialWallet={provisionedWallet} compact />
+
           <div className="flex justify-center pt-1">
             <Link
               href="/dashboard/individual"

@@ -25,7 +25,7 @@ export function ImageUploadField({
   purpose,
   value,
   onChange,
-  helperText = 'PNG, JPG, or WEBP up to 5 MB (stored in Cloudflare R2 / Cloudinary).',
+  helperText = 'PNG, JPG, or WEBP up to 5 MB.',
   disabled = false,
 }: ImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
@@ -62,9 +62,7 @@ export function ImageUploadField({
       })
 
       onChange(uploaded.url)
-      toast.success(
-        `${label} uploaded successfully${uploaded.provider ? ` (${uploaded.provider.replace(/_/g, ' ')})` : ''}.`
-      )
+      toast.success(`${label} uploaded successfully.`)
     } catch (err) {
       toast.error(err instanceof ApiClientError ? err.message : 'Unable to upload image.')
     } finally {

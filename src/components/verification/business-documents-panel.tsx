@@ -10,11 +10,13 @@ import type { ComplianceDocumentType, OrganizationDocumentItem } from '@/lib/typ
 const DOC_TYPES: Array<{ value: ComplianceDocumentType; label: string }> = [
   { value: 'CAC_CERTIFICATE', label: 'CAC Certificate of Incorporation' },
   { value: 'MEMART', label: 'Memorandum & Articles of Association (MEMART)' },
+  { value: 'CAC_STATUS_REPORT', label: 'CAC Status Report (Form CAC 1.1)' },
   { value: 'TIN_CERTIFICATE', label: 'Tax Identification Number (TIN) Certificate' },
   { value: 'BOARD_RESOLUTION', label: 'Board Resolution' },
   { value: 'REGULATORY_LICENSE', label: 'CBN / Regulatory Operating License' },
   { value: 'DIRECTOR_ID', label: 'Director Government ID' },
-  { value: 'UTILITY_BILL', label: 'Corporate Utility Bill / Proof of Address' },
+  { value: 'UTILITY_BILL', label: 'Utility Bill (Proof of Address)' },
+  { value: 'BANK_STATEMENT', label: 'Corporate Bank Statement (Proof of Address)' },
   { value: 'OTHER_DOCUMENT', label: 'Other Compliance Document' },
 ]
 
@@ -106,7 +108,7 @@ export function BusinessDocumentsPanel({
       if (fileRef.current) fileRef.current.value = ''
       await loadDocuments()
       toast.success(
-        `${uploaded.documentTitle} uploaded via ${uploaded.provider.replace(/_/g, ' ')} and queued for Compliance review.`,
+        `${uploaded.documentTitle} uploaded and queued for Compliance review.`,
         'Document Uploaded'
       )
     } catch (err) {
@@ -120,7 +122,7 @@ export function BusinessDocumentsPanel({
     <div className="space-y-4">
       <NexCard
         title="Corporate & CAC Document Vault"
-        subtitle={`Upload CAC certificates and regulatory filings for ${organizationName}. Stored in Cloudflare R2 (Cloudinary fallback) for manual verification by System & Compliance Administrators.`}
+        subtitle={`Upload your registered corporate documents (Certificate of Incorporation, MEMART, CAC Status Report, Regulatory License, and Proof of Address) for ${organizationName}.`}
       >
         <form onSubmit={handleUpload} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -198,7 +200,7 @@ export function BusinessDocumentsPanel({
         headers={[
           { label: 'Document' },
           { label: 'Type' },
-          { label: 'Storage' },
+          { label: 'Uploaded' },
           { label: 'Manual Review Status' },
           { label: 'Reviewer Notes' },
           { label: 'File', align: 'right' },
@@ -207,7 +209,7 @@ export function BusinessDocumentsPanel({
         loadingText="Loading corporate compliance documents..."
         isEmpty={documents.length === 0}
         emptyTitle="No corporate documents uploaded yet"
-        emptyDescription="Upload your CAC certificate, MEMART, or regulatory license above for manual admin verification."
+        emptyDescription="Upload your CAC certificate, MEMART, status report, or proof of address above for compliance verification."
       >
         {documents.map((doc) => (
           <tr key={doc.id} className="hover:bg-[#F8FAFC]">
@@ -219,7 +221,7 @@ export function BusinessDocumentsPanel({
             </td>
             <td className="px-4 py-2.5 text-slate-600">{doc.documentType.replace(/_/g, ' ')}</td>
             <td className="px-4 py-2.5 text-[11px] font-medium text-slate-500">
-              {doc.provider.replace(/_/g, ' ')}
+              {new Date(doc.createdAt).toLocaleDateString()}
             </td>
             <td
               className={`px-4 py-2.5 font-bold ${

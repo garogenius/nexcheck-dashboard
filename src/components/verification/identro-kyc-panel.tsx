@@ -5,6 +5,7 @@ import { Fingerprint, Home, ShieldCheck } from 'lucide-react'
 import { NexButton, NexCard, NexTable } from '@/components/ui/design-system'
 import { useToast } from '@/context/toast-context'
 import { ApiClientError, verificationsApi } from '@/lib/api'
+import { NIGERIAN_STATES } from '@/lib/nigerian-states'
 import type { IdentityVerificationCheckItem } from '@/lib/types'
 
 const NIGERIA_DISCO_CODES = [
@@ -36,7 +37,7 @@ export function IdentroKycPanel({
   organizationId = null,
   defaultSubjectName = '',
   title = 'Identity Verification (NIN, BVN & Address)',
-  subtitle = 'Live server-side identity & address verification powered by Identro.',
+  subtitle = 'Live server-side identity and address verification powered by NexCheck.',
   onCompleted,
 }: IdentroKycPanelProps) {
   const toast = useToast()
@@ -199,7 +200,7 @@ export function IdentroKycPanel({
         })
         await loadChecks()
         onCompleted?.()
-        toast.success('Field address verification request submitted to Identro.', 'Request Submitted')
+        toast.success('Field address verification request submitted successfully.', 'Request Submitted')
       }
     } catch (err) {
       await loadChecks()
@@ -268,7 +269,7 @@ export function IdentroKycPanel({
                 onChange={(e) => setConsentCaptured(e.target.checked)}
                 className="h-3.5 w-3.5 accent-[#00B16A]"
               />
-              Subject consent captured for Identro verification
+              Subject consent captured for identity verification
             </label>
           </div>
         </div>
@@ -292,7 +293,7 @@ export function IdentroKycPanel({
             </div>
             <div className="flex items-end">
               <NexButton type="submit" variant="primary" loading={submitting} className="w-full">
-                Verify NIN via Identro
+                Verify NIN
               </NexButton>
             </div>
           </form>
@@ -317,7 +318,7 @@ export function IdentroKycPanel({
             </div>
             <div className="flex items-end">
               <NexButton type="submit" variant="primary" loading={submitting} className="w-full">
-                Verify BVN via Identro
+                Verify BVN
               </NexButton>
             </div>
           </form>
@@ -441,13 +442,19 @@ export function IdentroKycPanel({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-[#031E49]">State</label>
-                  <input
+                  <select
                     required
                     value={stateRegion}
                     onChange={(e) => setStateRegion(e.target.value)}
-                    placeholder="FCT"
-                    className="nex-input px-3 py-2"
-                  />
+                    className="nex-input bg-white px-3 py-2"
+                  >
+                    <option value="">Select state</option>
+                    {NIGERIAN_STATES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div className="sm:col-span-2">
                   <label className="mb-1 block text-xs font-semibold text-[#031E49]">
@@ -466,7 +473,7 @@ export function IdentroKycPanel({
             <div className="flex justify-end">
               <NexButton type="submit" variant="primary" loading={submitting}>
                 {addressMode === 'LIVE_METER'
-                  ? 'Verify Meter Address via Identro'
+                  ? 'Verify Meter Address'
                   : 'Submit Field Address Check'}
               </NexButton>
             </div>
@@ -484,9 +491,9 @@ export function IdentroKycPanel({
           { label: 'Date', align: 'right' },
         ]}
         loading={loadingChecks}
-        loadingText="Loading Identro verification history..."
+        loadingText="Loading verification history..."
         isEmpty={checks.length === 0}
-        emptyTitle="No Identro identity checks recorded yet"
+        emptyTitle="No identity checks recorded yet"
         emptyDescription="Run NIN, BVN, or Address verification above to record auditable results."
       >
         {checks.map((c) => (

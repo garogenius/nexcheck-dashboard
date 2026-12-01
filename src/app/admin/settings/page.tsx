@@ -53,7 +53,7 @@ export default function AdminSettingsPage() {
   return (
     <AdminShell
       title="Platform Settings"
-      subtitle="Core onboarding, security, and organization governance policies stored in PostgreSQL."
+      subtitle="Core onboarding, security, and organization governance policies."
       requiredPermission="admin:settings:read"
     >
       <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">

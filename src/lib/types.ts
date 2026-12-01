@@ -41,6 +41,7 @@ export interface UserProfile {
   role: UserRole
   isInternalAdmin: boolean
   accountStatus: string
+  kycStatus?: VerificationStatus | string
   organizationName: string | null
   activeOrganizationId: string | null
   defaultOrganizationId: string | null
@@ -108,6 +109,8 @@ export interface LoginPayload {
 
 // --- Feature 02 Types ---
 
+export type ProofOfAddressType = 'BANK_STATEMENT' | 'UTILITY_BILL' | 'METER_NUMBER'
+
 export interface IndividualProfileData {
   id: string
   userId: string
@@ -119,6 +122,9 @@ export interface IndividualProfileData {
   state: string | null
   city: string | null
   residentialAddress: string | null
+  proofOfAddressType?: ProofOfAddressType | null
+  proofOfAddressUrl?: string | null
+  proofOfAddressMeterNumber?: string | null
   dateOfBirth: string | null
   gender: 'MALE' | 'FEMALE' | 'NON_BINARY' | 'PREFER_NOT_TO_SAY' | null
   completionPercentage: number
@@ -139,6 +145,15 @@ export interface KybDocumentMetadata {
   documentType: string
   referenceNumber?: string | null
   prepared: boolean
+}
+
+export interface UploadedOnboardingDocumentRef {
+  mediaId: string
+  documentType: ComplianceDocumentType
+  documentTitle: string
+  documentNumber?: string | null
+  fileUrl?: string | null
+  filename?: string
 }
 
 export interface EnterpriseProfileDetails {
@@ -163,12 +178,17 @@ export interface OrganizationProfileData {
   businessType: string | null
   industry: string | null
   countryOfRegistration: string
+  state?: string | null
   registrationNumber: string | null
+  tinNumber?: string | null
   officialEmail: string
   officialPhone: string
   website: string | null
   registeredAddress: string
   operationalAddress: string | null
+  proofOfAddressType?: ProofOfAddressType | null
+  proofOfAddressUrl?: string | null
+  proofOfAddressMeterNumber?: string | null
   logoUrl: string | null
   description: string | null
   authorizedRepresentative: AuthorizedRepresentative | null
@@ -189,7 +209,7 @@ export interface OrganizationProfileData {
     isDefault: boolean
   }
   memberCount?: number
-  createdBy?: { id: string; fullName: string; email: string }
+  createdBy?: { id: string; fullName: string; email: string; kycStatus?: VerificationStatus | string }
   reviewedBy?: { id: string; fullName: string; email: string } | null
   members?: OrganizationMemberData[]
   documents?: OrganizationDocumentItem[]
@@ -618,16 +638,18 @@ export interface AdminMonitoringData {
   }>
 }
 
-// --- Identro KYC & Cloud Compliance Document Types ---
+// --- KYC & Compliance Document Types ---
 
 export type ComplianceDocumentType =
   | 'CAC_CERTIFICATE'
   | 'MEMART'
+  | 'CAC_STATUS_REPORT'
   | 'TIN_CERTIFICATE'
   | 'BOARD_RESOLUTION'
   | 'REGULATORY_LICENSE'
   | 'DIRECTOR_ID'
   | 'UTILITY_BILL'
+  | 'BANK_STATEMENT'
   | 'OTHER_DOCUMENT'
 
 export interface OrganizationDocumentItem {
@@ -637,7 +659,7 @@ export interface OrganizationDocumentItem {
   documentType: ComplianceDocumentType
   documentTitle: string
   documentNumber: string | null
-  provider: 'CLOUDFLARE_R2' | 'CLOUDINARY' | 'DATABASE' | string
+  provider?: string
   fileUrl: string
   filename: string
   mimeType: string
@@ -647,6 +669,30 @@ export interface OrganizationDocumentItem {
   reviewedAt?: string | null
   uploadedBy?: { id: string; fullName: string; email: string } | null
   reviewedBy?: { id: string; fullName: string; email: string } | null
+  createdAt: string
+}
+
+export interface WalletVirtualAccountItem {
+  bankCode: string
+  bankName: string
+  accountNumber: string
+  accountName: string
+}
+
+export interface CustomerWalletData {
+  id: string
+  accountReference: string
+  accountName: string
+  accountNumber: string | null
+  bankName: string | null
+  bankCode: string | null
+  accounts: WalletVirtualAccountItem[]
+  currencyCode: string
+  availableBalance: number
+  ledgerBalance: number
+  status: 'PENDING_PROVISIONING' | 'ACTIVE' | 'SUSPENDED'
+  statusReason: string | null
+  provisionedAt: string | null
   createdAt: string
 }
 
@@ -709,6 +755,11 @@ export interface DeveloperOrgContextSummary {
   organizationStatus: string
   verificationStatus: string
   membershipRole: OrganizationRole
+  kybApproved?: boolean
+  kycStatus?: string
+  kycApproved?: boolean
+  canCreateLiveApiKey?: boolean
+  liveApiKeyBlockReason?: string | null
 }
 
 export interface DeveloperCatalogueServiceItem {

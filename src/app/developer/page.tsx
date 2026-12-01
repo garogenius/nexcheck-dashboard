@@ -1141,6 +1141,8 @@ export default function DeveloperPortalPage() {
                 <div className="mt-1 grid grid-cols-2 gap-2">
                   {(['SANDBOX', 'LIVE'] as ApiEnvironment[]).map((env) => {
                     const count = entitlementsData?.allowedScopesByEnvironment[env]?.length ?? 0
+                    const liveLocked =
+                      env === 'LIVE' && entitlementsData?.organization.canCreateLiveApiKey === false
                     return (
                       <button
                         key={env}
@@ -1152,14 +1154,47 @@ export default function DeveloperPortalPage() {
                             : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                         }`}
                       >
-                        <div>{env}</div>
+                        <div className="flex items-center justify-between gap-1">
+                          <span>{env}</span>
+                          {liveLocked && (
+                            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold text-amber-800">
+                              KYB/KYC Required
+                            </span>
+                          )}
+                        </div>
                         <div className="text-[10px] font-normal text-slate-500">
-                          {count} approved scope{count === 1 ? '' : 's'}
+                          {liveLocked
+                            ? 'Admin KYB & KYC approval required'
+                            : `${count} approved scope${count === 1 ? '' : 's'}`}
                         </div>
                       </button>
                     )
                   })}
                 </div>
+                {newKeyEnv === 'LIVE' &&
+                  entitlementsData?.organization.canCreateLiveApiKey === false && (
+                    <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900">
+                      <div className="font-bold">Live API Key Access Locked</div>
+                      <p className="mt-0.5">
+                        {entitlementsData.organization.liveApiKeyBlockReason ||
+                          'Your company KYB and account KYC must be approved by a NexCheck Administrator before generating Live API keys.'}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap gap-2 text-[10px] font-semibold">
+                        <span>
+                          Company KYB:{' '}
+                          {entitlementsData.organization.verificationStatus.replace(/_/g, ' ')}
+                        </span>
+                        <span>·</span>
+                        <span>
+                          Account KYC:{' '}
+                          {(entitlementsData.organization.kycStatus || 'PENDING_REVIEW').replace(
+                            /_/g,
+                            ' '
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  )}
               </div>
 
               <div>
@@ -1224,7 +1259,12 @@ export default function DeveloperPortalPage() {
                 <NexButton
                   type="submit"
                   loading={busy}
-                  disabled={allowedScopesForNewKey.length === 0 || newKeyScopes.length === 0}
+                  disabled={
+                    allowedScopesForNewKey.length === 0 ||
+                    newKeyScopes.length === 0 ||
+                    (newKeyEnv === 'LIVE' &&
+                      entitlementsData?.organization.canCreateLiveApiKey === false)
+                  }
                 >
                   Generate API Key
                 </NexButton>

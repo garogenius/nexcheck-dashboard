@@ -26,6 +26,7 @@ function AdminOrganizationsContent() {
 
   const [reviewDecision, setReviewDecision] = useState<'IN_REVIEW' | 'APPROVED' | 'REJECTED'>('APPROVED')
   const [reviewNotes, setReviewNotes] = useState('')
+  const [approveOwnerKyc, setApproveOwnerKyc] = useState(true)
   const [docNotesById, setDocNotesById] = useState<Record<string, string>>({})
 
   const canReview = permissions.includes('admin:orgs:review')
@@ -75,6 +76,7 @@ function AdminOrganizationsContent() {
       await adminApi.reviewOrganization(selected.id, {
         verificationStatus: reviewDecision,
         reviewNotes: reviewNotes.trim(),
+        ...(reviewDecision === 'APPROVED' ? { approveOwnerKyc } : {}),
       })
       await loadOrganizations()
       await inspectOrg(selected.id)
@@ -136,7 +138,7 @@ function AdminOrganizationsContent() {
   return (
     <AdminShell
       title="Organizations & Manual Document Review"
-      subtitle="Inspect registered organizations, review CAC & regulatory filings uploaded to Cloudflare R2 / Cloudinary, and record compliance decisions."
+      subtitle="Inspect registered organizations, review corporate & regulatory filings, and approve KYB/KYC compliance decisions."
       requiredPermission="admin:orgs:read"
     >
       <NexCard>
@@ -225,8 +227,8 @@ function AdminOrganizationsContent() {
             title={selected ? selected.legalName : 'Organization & Document Inspection'}
             subtitle={
               selected
-                ? `${selected.kind.replace(/_/g, ' ')} · Verification: ${selected.verificationStatus} · Status: ${selected.status}`
-                : 'Select Review on any organization row to inspect details and manually verify uploaded CAC documents.'
+                ? `${selected.kind.replace(/_/g, ' ')} · KYB: ${selected.verificationStatus} · Status: ${selected.status}`
+                : 'Select Review on any organization row to inspect details and manually verify uploaded corporate documents.'
             }
           >
             {!selected ? (
@@ -243,14 +245,56 @@ function AdminOrganizationsContent() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Country</dt>
+                    <dt className="text-slate-500">TIN (Digits)</dt>
+                    <dd className="font-mono font-semibold text-[#031E49]">
+                      {selected.tinNumber || '—'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-slate-500">State / Country</dt>
                     <dd className="font-semibold text-[#031E49]">
-                      {selected.countryOfRegistration}
+                      {[selected.state, selected.countryOfRegistration].filter(Boolean).join(', ')}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-slate-500">Owner Account KYC</dt>
+                    <dd
+                      className={`font-bold ${
+                        selected.createdBy?.kycStatus === 'APPROVED'
+                          ? 'text-[#00B16A]'
+                          : selected.createdBy?.kycStatus === 'REJECTED'
+                            ? 'text-red-600'
+                            : 'text-amber-600'
+                      }`}
+                    >
+                      {(selected.createdBy?.kycStatus || 'UNVERIFIED').replace(/_/g, ' ')}
                     </dd>
                   </div>
                   <div className="col-span-2">
                     <dt className="text-slate-500">Registered Address</dt>
                     <dd className="font-semibold text-[#031E49]">{selected.registeredAddress}</dd>
+                  </div>
+                  <div className="col-span-2">
+                    <dt className="text-slate-500">Proof of Address</dt>
+                    <dd className="font-semibold text-[#031E49]">
+                      {selected.proofOfAddressType === 'METER_NUMBER' ? (
+                        <span className="font-mono">
+                          Meter No: {selected.proofOfAddressMeterNumber || '—'}
+                        </span>
+                      ) : selected.proofOfAddressUrl ? (
+                        <a
+                          href={selected.proofOfAddressUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[#0B5ED7] hover:underline"
+                        >
+                          {(selected.proofOfAddressType || 'Document').replace(/_/g, ' ')} — View
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      ) : (
+                        '—'
+                      )}
+                    </dd>
                   </div>
                   {selected.enterpriseProfile && (
                     <>
@@ -296,7 +340,6 @@ function AdminOrganizationsContent() {
                               </div>
                               <div className="text-[11px] text-slate-500">
                                 {doc.documentType.replace(/_/g, ' ')} ·{' '}
-                                {doc.provider.replace(/_/g, ' ')} ·{' '}
                                 <span
                                   className={`font-bold ${
                                     doc.reviewStatus === 'APPROVED'
@@ -369,7 +412,7 @@ function AdminOrganizationsContent() {
                     className="space-y-2.5 border-t border-slate-100 pt-3"
                   >
                     <div className="text-xs font-bold text-[#031E49]">
-                      Overall Organization Verification Decision
+                      Overall Organization KYB & KYC Decision
                     </div>
                     <select
                       value={reviewDecision}
@@ -379,9 +422,20 @@ function AdminOrganizationsContent() {
                       className="nex-input px-3 py-2"
                     >
                       <option value="IN_REVIEW">Mark In Review</option>
-                      <option value="APPROVED">Approve Organization</option>
-                      <option value="REJECTED">Reject Organization</option>
+                      <option value="APPROVED">Approve Organization KYB</option>
+                      <option value="REJECTED">Reject Organization KYB</option>
                     </select>
+                    {reviewDecision === 'APPROVED' && (
+                      <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-[11px] font-medium text-[#031E49]">
+                        <input
+                          type="checkbox"
+                          checked={approveOwnerKyc}
+                          onChange={(e) => setApproveOwnerKyc(e.target.checked)}
+                          className="h-3.5 w-3.5 accent-[#00B16A]"
+                        />
+                        Also approve Organization Owner KYC (unlocks Live API key creation)
+                      </label>
+                    )}
                     <textarea
                       required
                       rows={3}

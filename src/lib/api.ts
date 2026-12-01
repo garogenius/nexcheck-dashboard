@@ -17,6 +17,7 @@ import type {
   AuthorizedRepresentative,
   BusinessDashboardData,
   ComplianceDocumentType,
+  CustomerWalletData,
   DateRangeKey,
   DeveloperCatalogueResponse,
   DeveloperEntitlementsResponse,
@@ -38,6 +39,7 @@ import type {
   OrganizationRole,
   PlatformIncidentItem,
   PlatformSettingItem,
+  ProofOfAddressType,
   RegisterPayload,
   RolePermissionMatrixData,
   SafeApiKeyItem,
@@ -46,6 +48,7 @@ import type {
   ServiceAvailabilityStatus,
   ServiceCategory,
   TwoFactorSetupData,
+  UploadedOnboardingDocumentRef,
   UserPreferenceData,
   UserProfile,
   VerificationRecordItem,
@@ -478,6 +481,9 @@ export const profileApi = {
     state?: string | null
     city?: string | null
     residentialAddress?: string | null
+    proofOfAddressType?: ProofOfAddressType | null
+    proofOfAddressUrl?: string | null
+    proofOfAddressMeterNumber?: string | null
     dateOfBirth?: string | null
     gender?: 'MALE' | 'FEMALE' | 'NON_BINARY' | 'PREFER_NOT_TO_SAY' | null
   }) {
@@ -513,6 +519,7 @@ export const onboardingApi = {
       onboardingStatus: string
       completedAt: string
       nextRoute: string
+      wallet?: CustomerWalletData | null
     }>('/onboarding/complete', { method: 'POST', body: {} })
     return res.data!
   },
@@ -525,16 +532,22 @@ export interface CreateBusinessOrgPayload {
   businessType: string
   industry: string
   countryOfRegistration: string
+  state?: string | null
   registrationNumber: string
+  tinNumber?: string | null
   officialEmail: string
   officialPhone: string
   website?: string | null
   registeredAddress: string
   operationalAddress?: string | null
+  proofOfAddressType?: ProofOfAddressType | null
+  proofOfAddressUrl?: string | null
+  proofOfAddressMeterNumber?: string | null
   logoUrl?: string | null
   description?: string | null
   authorizedRepresentative: AuthorizedRepresentative
   kybDocumentsMetadata?: KybDocumentMetadata[]
+  uploadedDocuments?: UploadedOnboardingDocumentRef[]
   submitForReview?: boolean
 }
 
@@ -545,7 +558,9 @@ export interface CreateEnterpriseOrgPayload {
   institutionType: string
   industry?: string | null
   countryOfRegistration: string
+  state?: string | null
   registrationNumber: string
+  tinNumber?: string | null
   regulatoryAuthority?: string | null
   licenseNumber?: string | null
   regulatoryIdentifier?: string | null
@@ -554,6 +569,9 @@ export interface CreateEnterpriseOrgPayload {
   website?: string | null
   registeredAddress: string
   operationalAddress?: string | null
+  proofOfAddressType?: ProofOfAddressType | null
+  proofOfAddressUrl?: string | null
+  proofOfAddressMeterNumber?: string | null
   logoUrl?: string | null
   description?: string | null
   authorizedRepresentatives: AuthorizedRepresentative[]
@@ -564,6 +582,7 @@ export interface CreateEnterpriseOrgPayload {
   technicalContactEmail: string
   technicalContactPhone: string
   kybDocumentsMetadata?: KybDocumentMetadata[]
+  uploadedDocuments?: UploadedOnboardingDocumentRef[]
   submitForReview?: boolean
 }
 
@@ -691,6 +710,17 @@ export const adminApi = {
     return res.data!
   },
 
+  async reviewUserKyc(
+    userId: string,
+    payload: { kycStatus: 'IN_REVIEW' | 'APPROVED' | 'REJECTED'; reviewNotes: string }
+  ) {
+    const res = await rawRequest<UserProfile>(`/admin/users/${userId}/kyc`, {
+      method: 'PATCH',
+      body: payload,
+    })
+    return res.data!
+  },
+
   async listOrganizations(params?: {
     search?: string
     kind?: string
@@ -718,7 +748,11 @@ export const adminApi = {
 
   async reviewOrganization(
     orgId: string,
-    payload: { verificationStatus: 'IN_REVIEW' | 'APPROVED' | 'REJECTED'; reviewNotes: string }
+    payload: {
+      verificationStatus: 'IN_REVIEW' | 'APPROVED' | 'REJECTED'
+      reviewNotes: string
+      approveOwnerKyc?: boolean
+    }
   ) {
     const res = await rawRequest<OrganizationProfileData>(`/admin/organizations/${orgId}/review`, {
       method: 'PATCH',
@@ -884,7 +918,7 @@ export const adminApi = {
   },
 }
 
-// --- Feature 03 & Identro / Cloud Storage API Clients ---
+// --- Feature 03, Compliance Storage, Wallet & Identity Verification API Clients ---
 
 export const uploadsApi = {
   async uploadImage(payload: {
@@ -897,12 +931,31 @@ export const uploadsApi = {
       id: string
       url: string
       path: string
-      provider?: string
       filename: string
       mimeType: string
       sizeBytes: number
       createdAt: string
     }>('/uploads/image', { method: 'POST', body: payload })
+    return res.data!
+  },
+
+  async uploadOnboardingDocument(payload: {
+    documentType: ComplianceDocumentType
+    documentTitle?: string
+    filename: string
+    mimeType: 'application/pdf' | 'image/png' | 'image/jpeg' | 'image/webp'
+    dataBase64: string
+  }) {
+    const res = await rawRequest<{
+      mediaId: string
+      documentType: ComplianceDocumentType
+      documentTitle: string
+      fileUrl: string
+      filename: string
+      mimeType: string
+      sizeBytes: number
+      createdAt: string
+    }>('/uploads/onboarding-document', { method: 'POST', body: payload })
     return res.data!
   },
 
@@ -923,12 +976,26 @@ export const uploadsApi = {
   },
 }
 
+export const walletApi = {
+  async getMyWallet() {
+    const res = await rawRequest<CustomerWalletData | null>('/wallet', { method: 'GET' })
+    return res.data ?? null
+  },
+
+  async provisionWallet() {
+    const res = await rawRequest<CustomerWalletData>('/wallet/provision', {
+      method: 'POST',
+      body: {},
+    })
+    return res.data!
+  },
+}
+
 export const verificationsApi = {
   async getStatus() {
     const res = await rawRequest<{
-      provider: string
+      service: string
       configured: boolean
-      baseUrl: string
       supportedChecks: string[]
     }>('/verifications/status', { method: 'GET' })
     return res.data!

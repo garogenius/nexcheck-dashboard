@@ -25,6 +25,7 @@ export default function AdminUsersPage() {
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const canSuspend = permissions.includes('admin:users:suspend')
+  const canReviewKyc = permissions.includes('admin:orgs:review')
 
   const loadUsers = useCallback(async () => {
     setLoading(true)
@@ -81,10 +82,32 @@ export default function AdminUsersPage() {
     }
   }
 
+  async function handleReviewKyc(targetId: string, decision: 'APPROVED' | 'REJECTED') {
+    setBusyId(targetId)
+    try {
+      await adminApi.reviewUserKyc(targetId, {
+        kycStatus: decision,
+        reviewNotes:
+          decision === 'APPROVED'
+            ? 'Customer KYC identity verified and approved by NexCheck Administrator.'
+            : 'Customer KYC verification rejected during compliance review.',
+      })
+      await loadUsers()
+      if (selectedUser?.id === targetId) {
+        await inspectUser(targetId)
+      }
+      toast.success(`User KYC marked ${decision}.`)
+    } catch (err) {
+      toast.error(err instanceof ApiClientError ? err.message : 'Unable to update user KYC status.')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   return (
     <AdminShell
       title="User Management"
-      subtitle="Search registered customer and staff accounts, inspect profile and memberships, and enforce account status controls."
+      subtitle="Search registered customer and staff accounts, inspect profile and memberships, approve KYC, and enforce account status controls."
       requiredPermission="admin:users:read"
     >
       <NexCard>
@@ -125,8 +148,8 @@ export default function AdminUsersPage() {
             headers={[
               { label: 'User' },
               { label: 'Account / Role' },
+              { label: 'KYC' },
               { label: 'Status' },
-              { label: 'Orgs' },
               { label: 'Actions', align: 'right' },
             ]}
             loading={loading}
@@ -152,8 +175,24 @@ export default function AdminUsersPage() {
                   </div>
                   <div className="text-[11px] text-slate-500">{u.role}</div>
                 </td>
+                <td className="px-4 py-2.5">
+                  {u.isInternalAdmin ? (
+                    <span className="text-[11px] text-slate-400">N/A</span>
+                  ) : (
+                    <span
+                      className={`text-[11px] font-bold ${
+                        u.kycStatus === 'APPROVED'
+                          ? 'text-[#00B16A]'
+                          : u.kycStatus === 'REJECTED'
+                            ? 'text-red-600'
+                            : 'text-amber-600'
+                      }`}
+                    >
+                      {(u.kycStatus || 'UNVERIFIED').replace(/_/g, ' ')}
+                    </span>
+                  )}
+                </td>
                 <td className="px-4 py-2.5 font-semibold text-[#031E49]">{u.accountStatus}</td>
-                <td className="px-4 py-2.5 text-slate-600">{u.organizationsCount}</td>
                 <td className="px-4 py-2.5 text-right">
                   <div className="inline-flex items-center gap-2">
                     <NexButton
@@ -188,7 +227,7 @@ export default function AdminUsersPage() {
             subtitle={
               selectedUser
                 ? `${selectedUser.email} · ${selectedUser.phoneNumber}`
-                : 'Select Inspect on any user row to view profile completion, memberships, and recent activity.'
+                : 'Select Inspect on any user row to view profile completion, KYC status, memberships, and recent activity.'
             }
           >
             {detailLoading ? (
@@ -210,6 +249,22 @@ export default function AdminUsersPage() {
                     <dd className="font-semibold text-[#031E49]">{selectedUser.accountStatus}</dd>
                   </div>
                   <div>
+                    <dt className="text-slate-500">KYC Status</dt>
+                    <dd
+                      className={`font-bold ${
+                        selectedUser.kycStatus === 'APPROVED'
+                          ? 'text-[#00B16A]'
+                          : selectedUser.kycStatus === 'REJECTED'
+                            ? 'text-red-600'
+                            : 'text-amber-600'
+                      }`}
+                    >
+                      {selectedUser.isInternalAdmin
+                        ? 'Internal Staff'
+                        : (selectedUser.kycStatus || 'UNVERIFIED').replace(/_/g, ' ')}
+                    </dd>
+                  </div>
+                  <div>
                     <dt className="text-slate-500">Onboarding</dt>
                     <dd className="font-semibold text-[#031E49]">{selectedUser.onboardingStatus}</dd>
                   </div>
@@ -227,7 +282,7 @@ export default function AdminUsersPage() {
                           {selectedUser.individualProfile.completionPercentage}%
                         </dd>
                       </div>
-                      <div>
+                      <div className="col-span-2">
                         <dt className="text-slate-500">Location</dt>
                         <dd className="font-semibold text-[#031E49]">
                           {[
@@ -242,6 +297,32 @@ export default function AdminUsersPage() {
                     </>
                   )}
                 </dl>
+
+                {canReviewKyc && !selectedUser.isInternalAdmin && (
+                  <div className="space-y-2 border-t border-slate-100 pt-3">
+                    <div className="text-xs font-bold text-[#031E49]">Customer KYC Approval</div>
+                    <div className="flex flex-wrap gap-2">
+                      <NexButton
+                        type="button"
+                        size="sm"
+                        variant="emerald"
+                        disabled={busyId === selectedUser.id}
+                        onClick={() => void handleReviewKyc(selectedUser.id, 'APPROVED')}
+                      >
+                        Approve KYC
+                      </NexButton>
+                      <NexButton
+                        type="button"
+                        size="sm"
+                        variant="danger"
+                        disabled={busyId === selectedUser.id}
+                        onClick={() => void handleReviewKyc(selectedUser.id, 'REJECTED')}
+                      >
+                        Reject KYC
+                      </NexButton>
+                    </div>
+                  </div>
+                )}
 
                 <div className="border-t border-slate-100 pt-3">
                   <h3 className="text-xs font-bold text-[#031E49]">

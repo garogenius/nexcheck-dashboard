@@ -32,6 +32,7 @@ import {
 } from '@/components/dashboard/role-dashboard-shell'
 import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { IdentroKycPanel } from '@/components/verification/identro-kyc-panel'
+import { NexCheckWalletCard } from '@/components/wallet/nexcheck-wallet-card'
 import { useAuth } from '@/context/auth-context'
 import { useToast } from '@/context/toast-context'
 import {
@@ -401,9 +402,11 @@ export default function IndividualDashboardPage() {
                 />
               </section>
 
+              <NexCheckWalletCard />
+
               <TrendBarChart
                 title="Verification Activity Trend"
-                subtitle="Daily personal verification requests recorded in PostgreSQL"
+                subtitle="Daily personal verification requests"
                 data={overview.dailySeries}
               />
 
@@ -479,7 +482,7 @@ export default function IndividualDashboardPage() {
                 subjectRole="INDIVIDUAL"
                 defaultSubjectName={overview.individualProfile?.fullName ?? user?.fullName ?? ''}
                 title="Verify Your Identity (NIN, BVN & Address)"
-                subtitle="Verify your National Identification Number, BVN, or Residential Address via Identro."
+                subtitle="Verify your National Identification Number, BVN, or Residential Address."
                 onCompleted={() => void loadOverview()}
               />
 

@@ -34,6 +34,7 @@ import {
 import { ImageUploadField } from '@/components/ui/image-upload-field'
 import { BusinessDocumentsPanel } from '@/components/verification/business-documents-panel'
 import { IdentroKycPanel } from '@/components/verification/identro-kyc-panel'
+import { NexCheckWalletCard } from '@/components/wallet/nexcheck-wallet-card'
 import { useAuth } from '@/context/auth-context'
 import { useToast } from '@/context/toast-context'
 import {
@@ -361,6 +362,8 @@ export default function BusinessDashboardPage() {
                 />
               </section>
 
+              <NexCheckWalletCard />
+
               <div className="grid gap-4 lg:grid-cols-12">
                 <div className="lg:col-span-8">
                   <TrendBarChart
@@ -506,7 +509,7 @@ export default function BusinessDashboardPage() {
                 organizationId={org.id}
                 defaultSubjectName={org.authorizedRepresentative?.fullName ?? user?.fullName ?? ''}
                 title="Director & Representative Verification (NIN, BVN & Address)"
-                subtitle="Verify company directors and authorized representatives live via Identro."
+                subtitle="Verify company directors and authorized representatives live."
                 onCompleted={() => void loadWorkspace(org.id)}
               />
 
